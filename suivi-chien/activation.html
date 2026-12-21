@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f4ed"><title>Compagnon — Activation du compte</title><link rel="stylesheet" href="style.css?v=1"></head>
+<body><main class="shell"><header class="topbar"><div class="brand"><div><strong>compagnon<span>.</span></strong><small>Suivi des traitements</small></div></div></header>
+<section class="gate" style="grid-template-columns:1fr;min-height:0"><div class="gate-inner">
+<p class="kicker">Invitation privée</p><h1>Activez votre compte</h1><p>Choisissez un mot de passe personnel pour accéder au carnet partagé.</p>
+<form id="activation" style="max-width:460px;margin-top:24px">
+<label for="pw">Mot de passe (12 caractères minimum)</label><input id="pw" autocomplete="new-password" type="password" minlength="12" maxlength="72" required>
+<label for="confirm">Confirmer le mot de passe</label><input id="confirm" autocomplete="new-password" type="password" minlength="12" maxlength="72" required>
+<button class="primary" type="submit" id="activateBtn" style="width:100%;margin-top:20px">Activer mon compte</button>
+</form>
+<p id="status" role="status" class="small-status"></p><a id="loginLink" class="quiet" href="./" hidden>Accéder à Compagnon →</a>
+</div></section></main>
+<script type="module">
+import {SUPABASE_URL,SUPABASE_PUBLIC_KEY} from './config.js?v=2';
+const token=new URLSearchParams(location.hash.slice(1)).get('token');
+history.replaceState(null,'',location.pathname);
+const form=document.getElementById('activation'),status=document.getElementById('status'),btn=document.getElementById('activateBtn'),pw=document.getElementById('pw'),confirm=document.getElementById('confirm'),link=document.getElementById('loginLink');
+function message(txt,error=false){status.textContent=txt;status.classList.toggle('error',error)}
+if(!token||!/^[a-f0-9]{64}$/.test(token)){form.hidden=true;message('Lien d’invitation absent ou invalide. Rouvrez l’e-mail d’invitation.',true);link.hidden=false;}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(btn.disabled)return;
+ if(pw.value!==confirm.value)return message('Les deux mots de passe doivent correspondre.',true);
+ if(new TextEncoder().encode(pw.value).length>72)return message('Choisissez un mot de passe de 72 octets maximum.',true);
+ btn.disabled=true;message('Activation en cours…');
+ try{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/compagnon-activate',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLIC_KEY},body:JSON.stringify({token,password:pw.value})});
+  const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'Activation impossible.');
+  pw.value='';confirm.value='';form.hidden=true;message('Compte activé ! Connectez-vous avec '+data.email+' et le mot de passe choisi.');link.hidden=false;
+ }catch(error){message(error.message||'Activation impossible. Réessayez.',true)}finally{btn.disabled=false}
+});
+</script></body></html>
