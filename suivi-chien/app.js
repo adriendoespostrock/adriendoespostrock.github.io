@@ -1,4 +1,4 @@
-import {SUPABASE_URL, SUPABASE_PUBLIC_KEY} from './config.js';
+import {SUPABASE_URL, SUPABASE_PUBLIC_KEY} from './config.js?v=2';
 import {MEDS,todayParis,plusMonths,formatDate,dueInfo} from './dates.js';
 const $=id=>document.getElementById(id);
 let db, user=null, members=[], rows=[], ready=false, busy=false, loading=null, entryMed=null, deletion=null, epoch=0;
