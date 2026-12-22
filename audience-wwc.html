@@ -51,12 +51,11 @@
 <p id="youtube-public" role="status">Chargement des compteurs publics…</p>
 <p><a href="https://github.com/adriendoespostrock/adriendoespostrock.github.io/actions/workflows/youtube-public.yml">Actualiser les compteurs sur GitHub</a></p>
 <h3>Rapport YouTube Studio</h3>
+<div id="youtube-report"></div>
+<details><summary>Historique des vues · comparaison sur 28 jours</summary>
 <p id="youtube-period" role="status">Chargement des statistiques YouTube…</p>
 <div class="table"><table id="youtube-table" hidden><thead><tr><th scope="col">Indicateur</th><th scope="col">Période précédente</th><th scope="col">Dernière période</th><th scope="col">Variation</th></tr></thead><tbody id="youtube-comparison"></tbody></table></div>
-<p id="youtube-report"></p>
-<p id="youtube-visualizer"></p>
-<p id="youtube-insight"></p>
-<p><small>Les statistiques quotidiennes et par vidéo dépendent du rapport sélectionné dans YouTube Studio.</small></p>
+</details>
 </section>
 <section class="panel" style="margin-top:1rem" aria-labelledby="instagram-summary">
 <h2 id="instagram-summary">Instagram sur 90 jours</h2>
@@ -1633,28 +1632,33 @@ async function loadYouTube() {
       byId('youtube-table').hidden = false;
     }
     if (report) {
-      const reportDates = report.period && report.period.includes(' to ')
-        ? report.period.split(' to ') : [sorted[0].date, sorted.at(-1).date];
-      const range = 'Du ' + dateLabel(reportDates[0]) + ' au ' + dateLabel(reportDates[1]);
-      const impressionsText = Number.isFinite(report.impressions)
-        ? ', ' + format.format(report.impressions) + ' impressions de miniatures (' + format.format(report.ctr) + ' % de clics)'
-        : '';
-      byId('youtube-period').textContent = range + ' · ' + source;
-      byId('youtube-report').textContent = range + ' : ' + format.format(report.views) + ' vues, '
-        + format.format(report.watchHours) + ' h de visionnage, ' + format.format(report.netSubscribers)
-        + ' abonnés nets' + impressionsText + '.'
-        + (Number.isFinite(report.totalSubscribers) ? ' Total de la chaîne : ' + format.format(report.totalSubscribers) + ' abonnés.' : '')
-        + (Number.isFinite(report.views48h) ? ' Vues sur les dernières 48 h : ' + format.format(report.views48h) + '.' : '');
-      const audience = report.audience;
-      if (audience) {
-        const devices = Object.entries(audience.deviceType || {}).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
-        const regions = Object.entries(audience.regions || {}).slice(0,3).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
-        const ages = Object.entries(audience.age || {}).filter(([,v]) => v > 0).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
-        const gender = Object.entries(audience.gender || {}).filter(([,v]) => v > 0).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
-        byId('youtube-visualizer').textContent = 'Audience (28 derniers jours) : appareils — ' + devices + ' ; régions principales — ' + regions + ' ; âges — ' + ages + ' ; genre — ' + gender + '.';
-      }
-      if (report.recentNetSubscribers) {
-        byId('youtube-insight').textContent = 'Sur les 28 derniers jours (' + dateLabel(report.recentPeriod.split(' to ')[0]) + ' au ' + dateLabel(report.recentPeriod.split(' to ')[1]) + '), la chaîne a gagné ' + format.format(report.recentNetSubscribers) + ' abonnés. Les titres les plus suivis en temps réel sont Red Hill (12), Carnyx (7) et When Waves Collide - EP I [Full EP] (5).';
+      const box = byId('youtube-report');
+      const add = (tag, value) => box.append(element(tag, value));
+      const range = dates => dates.split(' to ').map(dateLabel).join(' au ');
+      const titles = list => list.map(item => item.title + ' (' + format.format(item.views ?? item.value) + ')').join(' · ');
+      if (report.period && report.recentPeriod && report.audience) {
+        add('h4', '90 jours · du ' + range(report.period));
+        add('p', 'Environ ' + format.format(report.views) + ' vues · ' + format.format(report.watchHours) + ' h de visionnage · +' + report.netSubscribers + ' abonnés nets');
+        add('h4', '28 jours · du ' + range(report.recentPeriod));
+        add('p', 'Audience mensuelle : environ ' + format.format(report.monthlyAudience) + ' spectateurs · +' + report.recentNetSubscribers + ' abonnés nets');
+        add('p', 'Titres les plus écoutés (vues) : ' + titles(report.recentContent));
+        add('p', 'Vidéos les plus vues : ' + titles(report.topVideos));
+        const details = element('details','');
+        details.append(element('summary','Audience sur 28 jours : pays, âge, genre, appareils et sous-titres'));
+        const share = new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1});
+        for (const [key,label] of Object.entries({
+          regions:'Principaux pays (% des vues)', age:'Âge (% des vues)', gender:'Genre (% des vues)',
+          deviceType:'Appareils (% du temps de visionnage)', subtitleLanguages:'Sous-titres (% des vues)'
+        })) {
+          details.append(element('h4',label),element('p',Object.entries(report.audience[key]).map(([name,value]) => name + ' : ' + share.format(value) + ' %').join(' · ')));
+        }
+        box.append(details);
+        add('h4','Relevé du 22 décembre 2026');
+        add('p', report.totalSubscribers + ' abonnés au total · ' + report.views48h + ' vues en 48 h');
+        add('p','Top des titres au moment du relevé (vues) : ' + titles(report.topTitles));
+      } else {
+        add('p', 'Du ' + dateLabel(sorted[0].date) + ' au ' + dateLabel(sorted.at(-1).date) + ' : ' + format.format(report.views) + ' vues, ' + format.format(report.watchHours) + ' h de visionnage et ' + report.netSubscribers + ' abonnés nets.');
+        if (Number.isFinite(report.impressions)) add('p',format.format(report.impressions) + ' impressions de miniatures (' + format.format(report.ctr) + ' % de clics).');
       }
     }
     render();
