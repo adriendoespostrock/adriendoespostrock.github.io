@@ -103,7 +103,30 @@
 <p><small>Source : tableau de bord professionnel Instagram. Les relevés du 22 novembre et du 22 décembre 2026 couvrent chacun 90 jours et se chevauchent sur 60 jours.</small></p>
 </section>
 <section class="panel" style="margin-top:1rem" aria-labelledby="facebook-summary">
-<h2 id="facebook-summary">Facebook</h2>
+<h2 id="facebook-summary">Facebook sur 90 jours</h2>
+<p>Du 23 septembre au 21 décembre 2026 · Tableau de bord Creator</p>
+<p><strong>8 504 vues (+1 910 %)</strong> · 50,8 % des vues proviennent des abonnés et 49,2 % des non-abonnés.</p>
+<p><strong>1 183 vues de 3 secondes</strong> (+10 655 %) · <strong>38 vues de 1 minute</strong> (+100 %)</p>
+<p><small>Les variations sont celles indiquées par Facebook pour les 90 jours sélectionnés.</small></p>
+<h3>Répartition des vues par format</h3>
+<div class="table"><table><thead><tr><th scope="col">Format</th><th scope="col">Part des vues</th></tr></thead><tbody>
+<tr><th scope="row">Reels</th><td>41,0 %</td></tr>
+<tr><th scope="row">Photos</th><td>26,2 %</td></tr>
+<tr><th scope="row">Liens</th><td>22,4 %</td></tr>
+<tr><th scope="row">Stories</th><td>6,5 %</td></tr>
+<tr><th scope="row">Autres</th><td>3,9 %</td></tr>
+</tbody></table></div>
+<details><summary>Six publications récentes · décembre 2026</summary>
+<div class="table"><table><thead><tr><th scope="col">Date</th><th scope="col">Heure</th><th scope="col">Vues</th></tr></thead><tbody>
+<tr><th scope="row">21 décembre</th><td>19:25</td><td>267</td></tr>
+<tr><th scope="row">19 décembre</th><td>23:42</td><td>263</td></tr>
+<tr><th scope="row">14 décembre</th><td>20:33</td><td>18</td></tr>
+<tr><th scope="row">14 décembre</th><td>20:21</td><td>238</td></tr>
+<tr><th scope="row">12 décembre</th><td>18:30</td><td>105</td></tr>
+<tr><th scope="row">9 décembre</th><td>23:40</td><td>169</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>Historique · relevé et export de novembre 2026</summary>
 <p><strong>3 865 vues (+239 %)</strong> du 25 octobre au 21 novembre 2026, selon le tableau de bord Creator. Sur la même période, 48,7 % des vues proviennent de non-abonnés.</p>
 <h3>Publications du 24 août au 22 novembre 2026</h3>
 <p>L’export recense 9 contenus, pour <strong>3 766 vues et 163 interactions</strong> cumulées sur ces contenus. Le filtre porte sur la date de publication et les compteurs sont indiqués comme « Global ».</p>
@@ -115,6 +138,7 @@
 <p>La photo du 29 octobre annonçant la sortie de Carnyx arrive en tête avec <strong>1 165 vues</strong>. L’annonce de sortie du 30 octobre compte <strong>9 partages</strong>, le maximum dans l’export.</p>
 <p><strong>À tester.</strong> Pour la prochaine sortie, comparez une annonce photo la veille et une publication avec le lien le jour J. Mesurez les clics sortants et les partages de chaque publication.</p>
 <p><small>Sources · Tableau de bord Creator et export Bibliothèque de contenu Facebook. Les vues de la Page sur 28 jours et les compteurs par publication couvrent des périmètres différents.</small></p>
+</details>
 </section>
 <section class="panel" style="margin-top:1rem" aria-labelledby="apple-music-summary">
 <h2 id="apple-music-summary">Apple Music</h2>
@@ -1278,7 +1302,7 @@ const platforms = {
   Instagram:{metrics:['Comptes touchés','Spectateurs','Vues','Interactions','Comptes ayant interagi','Partages','Visites du profil','Clics sur le lien','Abonnés'],advice:'Comparez les partages et les visites de profil par compte touché sur des Reels comparables. Si la portée monte sans générer de visites, testez un appel à l’action qui donne une raison d’ouvrir le profil.'},
   Bandcamp:{metrics:['Écoutes','Ventes','Téléchargements','Abonnés'],advice:'Suivez les ventes lors d’une mise en avant du vinyle de Chasm et comparez-les à une période de durée identique.'},
   'Apple Music':{metrics:['Écoutes','Auditeurs','Shazams','Écoutes cumulées','Shazams cumulés'],advice:'Regardez si les villes où les Shazams augmentent sont aussi celles où les écoutes progressent.'},
-  Facebook:{metrics:['Comptes touchés','Vues','Interactions','Clics sur le lien','Abonnés'],advice:'Comparez la portée et les clics pour les annonces de concert et les publications musicales.'},
+  Facebook:{metrics:['Comptes touchés','Vues','Vues de 3 secondes','Vues de 1 minute','Interactions','Clics sur le lien','Abonnés'],advice:'Comparez la portée et les clics pour les annonces de concert et les publications musicales.'},
   Bandsintown:{metrics:['Fans','Demandes de concert'],advice:'Croisez les demandes de concert par ville avec la géographie des écoutes avant de solliciter des salles.'}
 };
 const publicRecord = {platform:'Bandsintown',metric:'Fans',date:'2026-11-22',days:0,value:364,source:'Public'};
@@ -1330,9 +1354,12 @@ const appleMusicRecords = [
   ['Écoutes cumulées',25502],
   ['Shazams cumulés',712]
 ].map(([metric,value]) => ({platform:'Apple Music',metric,value,date:'2026-11-21',days:0,source:'Apple Music for Artists'}));
-const facebookViews = {
-  platform:'Facebook',metric:'Vues',date:'2026-11-21',days:28,value:3865,source:'Tableau de bord Creator'
-};
+const facebookRecords = [
+  ['Vues','2026-11-21',28,3865],
+  ['Vues','2026-12-21',90,8504],
+  ['Vues de 3 secondes','2026-12-21',90,1183],
+  ['Vues de 1 minute','2026-12-21',90,38]
+].map(([metric,date,days,value]) => ({platform:'Facebook',metric,date,days,value,source:'Tableau de bord Creator'}));
 const instagramRecords = [
   ['Vues',90,4949,10713],
   ['Spectateurs',90,1378,2294],
@@ -1345,7 +1372,7 @@ const instagramRecords = [
   ({platform:'Instagram',metric,days,value:values[index],date,source:'Tableau de bord Instagram'})));
 function records() {
   const deduped = new Map([[rowKey(publicRecord),publicRecord]]);
-  deduped.set(rowKey(facebookViews),facebookViews);
+  for (const row of facebookRecords) deduped.set(rowKey(row),row);
   for (const row of instagramRecords) deduped.set(rowKey(row),row);
   for (const row of appleMusicRecords) deduped.set(rowKey(row),row);
   for (const row of bandcampRecords) deduped.set(rowKey(row),row);
