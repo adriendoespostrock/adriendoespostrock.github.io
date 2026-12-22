@@ -1633,15 +1633,28 @@ async function loadYouTube() {
       byId('youtube-table').hidden = false;
     }
     if (report) {
-      const range = 'Du ' + dateLabel(sorted[0].date) + ' au ' + dateLabel(sorted.at(-1).date);
+      const reportDates = report.period && report.period.includes(' to ')
+        ? report.period.split(' to ') : [sorted[0].date, sorted.at(-1).date];
+      const range = 'Du ' + dateLabel(reportDates[0]) + ' au ' + dateLabel(reportDates[1]);
+      const impressionsText = Number.isFinite(report.impressions)
+        ? ', ' + format.format(report.impressions) + ' impressions de miniatures (' + format.format(report.ctr) + ' % de clics)'
+        : '';
+      byId('youtube-period').textContent = range + ' · ' + source;
       byId('youtube-report').textContent = range + ' : ' + format.format(report.views) + ' vues, '
         + format.format(report.watchHours) + ' h de visionnage, ' + format.format(report.netSubscribers)
-        + ' abonnés nets et ' + format.format(report.impressions) + ' impressions de miniatures (' + format.format(report.ctr) + ' % de clics).';
-      if (report.visualizer) {
-        const visualizer = report.visualizer;
-        byId('youtube-visualizer').textContent = 'Le visualizer de Carnyx a généré ' + format.format(visualizer.views)
-          + ' vues, ' + format.format(visualizer.watchHours) + ' h de visionnage et ' + format.format(visualizer.netSubscribers) + ' abonnés nets sur cette période.';
-        byId('youtube-insight').textContent = 'Comparez les extraits courts sur les vues et les clips sur le temps de visionnage et les abonnements. Testez une vidéo associée qui dirige les spectateurs des Shorts vers le visualizer.';
+        + ' abonnés nets' + impressionsText + '.'
+        + (Number.isFinite(report.totalSubscribers) ? ' Total de la chaîne : ' + format.format(report.totalSubscribers) + ' abonnés.' : '')
+        + (Number.isFinite(report.views48h) ? ' Vues sur les dernières 48 h : ' + format.format(report.views48h) + '.' : '');
+      const audience = report.audience;
+      if (audience) {
+        const devices = Object.entries(audience.deviceType || {}).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
+        const regions = Object.entries(audience.regions || {}).slice(0,3).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
+        const ages = Object.entries(audience.age || {}).filter(([,v]) => v > 0).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
+        const gender = Object.entries(audience.gender || {}).filter(([,v]) => v > 0).map(([k,v]) => k + ' ' + format.format(v) + ' %').join(', ');
+        byId('youtube-visualizer').textContent = 'Audience (28 derniers jours) : appareils — ' + devices + ' ; régions principales — ' + regions + ' ; âges — ' + ages + ' ; genre — ' + gender + '.';
+      }
+      if (report.recentNetSubscribers) {
+        byId('youtube-insight').textContent = 'Sur les 28 derniers jours (' + dateLabel(report.recentPeriod.split(' to ')[0]) + ' au ' + dateLabel(report.recentPeriod.split(' to ')[1]) + '), la chaîne a gagné ' + format.format(report.recentNetSubscribers) + ' abonnés. Les titres les plus suivis en temps réel sont Red Hill (12), Carnyx (7) et When Waves Collide - EP I [Full EP] (5).';
       }
     }
     render();
