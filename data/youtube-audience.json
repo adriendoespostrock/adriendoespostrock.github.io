@@ -363,15 +363,92 @@
     }
   ],
   "report": {
-    "views": 5540,
-    "watchHours": 98.4853,
-    "netSubscribers": 8,
-    "impressions": 29936,
-    "ctr": 2.59,
-    "visualizer": {
-      "views": 781,
-      "watchHours": 18.436,
-      "netSubscribers": 6
-    }
+    "period": "2026-09-23 to 2026-12-21",
+    "views": 9600,
+    "watchHours": 124.5,
+    "netSubscribers": 20,
+    "totalSubscribers": 969,
+    "views48h": 207,
+    "monthlyAudience": 1000,
+    "recentPeriod": "2026-11-24 to 2026-12-21",
+    "recentNetSubscribers": 12,
+    "impressions": null,
+    "ctr": null,
+    "audience": {
+      "subtitleLanguages": {
+        "Aucun sous-titre": 98.9,
+        "hindi": 1,
+        "français": 0
+      },
+      "deviceType": {
+        "Téléphone mobile": 55.2,
+        "Ordinateur": 36.5,
+        "TV": 6.8,
+        "Tablette": 1.5
+      },
+      "regions": {
+        "France": 27.3,
+        "Russie": 5.9,
+        "États-Unis": 3.3,
+        "Japon": 1.4,
+        "Allemagne": 0.7
+      },
+      "age": {
+        "13–17 ans": 0,
+        "18–24 ans": 0,
+        "25–34 ans": 27.8,
+        "35–44 ans": 54.4,
+        "45–54 ans": 17.8,
+        "55–64 ans": 0,
+        "65 ans ou plus": 0
+      },
+      "gender": {
+        "Femme": 9.4,
+        "Homme": 90.7,
+        "Spécifié par l'utilisateur": 0
+      }
+    },
+    "topTitles": [
+      {
+        "title": "Red Hill",
+        "value": 12
+      },
+      {
+        "title": "Carnyx",
+        "value": 7
+      },
+      {
+        "title": "When Waves Collide - EP I [Full EP]",
+        "value": 5
+      }
+    ],
+    "recentContent": [
+      {
+        "title": "Red Hill",
+        "views": 518
+      },
+      {
+        "title": "Carnyx",
+        "views": 171
+      },
+      {
+        "title": "Star Collapse",
+        "views": 86
+      }
+    ],
+    "topVideos": [
+      {
+        "title": "When Waves Collide - Red Hill…",
+        "views": 484
+      },
+      {
+        "title": "When Waves Collide - Carnyx…",
+        "views": 145
+      },
+      {
+        "title": "Second signal",
+        "views": 103
+      }
+    ]
   }
 }
