@@ -9,7 +9,9 @@ const messages={
  authlink:'Le lien d’autorisation reçu ne correspond pas aux adresses attendues. La redirection est bloquée.',
  session:'La session ne correspond pas à la banque attendue ou son identifiant est invalide.',
  expired:'La demande a expiré ou a déjà été utilisée. Recommence dans ce même onglet.',
- multiple:'Le service n’a pas renvoyé un compte unique. Sélectionne uniquement le compte joint.',
+ empty:'Aucun compte transmis. Vérifie les comptes liés à Maison dans Enable Banking.',
+ ambiguous:'Les fins d’IBAN sont identiques. Impossible de distinguer les comptes. Vérifie les comptes liés dans Enable Banking.',
+ selection:'La sélection du compte est invalide. Relance le test.',
  invalid:'Impossible de vérifier le compte et son IBAN. Le test a été interrompu.',
  missing:'Configuration bancaire incomplète.',pem:'Clé de signature indisponible.',
  bank:'BoursoBank est indisponible pour le moment.',redirect:'L’adresse de retour est à vérifier.',
@@ -20,7 +22,7 @@ export function bankScreen(root,invoke){
  let owner,active,seq=0
  const put=(tag,label,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=label;root.append(el);return el}
  function button(label,fn,primary=true){
- const b=put('button',label,primary?'solid':'');b.type='button';b.onclick=fn
+ const b=put('button',label,primary?'solid':'');b.type='button';b.onclick=fn;return b
  }
  function clear(){
  root.replaceChildren()
@@ -31,7 +33,7 @@ export function bankScreen(root,invoke){
  sessionStorage.removeItem(key)
  button('Revenir au test',()=>run('status'),false)
  }
- async function run(action){
+ async function run(action,choice){
  const n=++seq
  clear()
  put('p',action==='read'?'Consultation ponctuelle en cours…':'Vérification de la connexion…').role='status'
@@ -40,7 +42,7 @@ export function bankScreen(root,invoke){
  const nonce=sessionStorage.getItem(key)
  if(!nonce&&!['status','error'].includes(action))throw Error('expired')
  if(action==='error')throw Error('return')
- const {data:d,error}=await invoke({action,nonce})
+ const {data:d,error}=await invoke({action,nonce,choice})
  if(n!==seq)return
  if(error||!d)throw Error('service')
  if(d.error)throw Error(d.error)
@@ -48,7 +50,7 @@ export function bankScreen(root,invoke){
  if(d.restricted){put('p','Ce test est réservé au membre du foyer qui a configuré la connexion.');return}
  if(action==='status'){
  put('h2','Tester la connexion')
- put('p','Sélectionne uniquement le compte joint sur la page de ta banque. De retour ici, vérifie la fin de l’IBAN avant de consulter le solde et le nombre d’opérations récentes.')
+ put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant la fin de son IBAN.')
  put('p','Ce test est personnel. Maison ne conserve aucun historique de tes opérations. Aucun paiement ni suivi automatique ne sera lancé.')
  button('Autoriser la consultation',()=>run('start'))
  }else if(action==='start'){
@@ -57,10 +59,27 @@ export function bankScreen(root,invoke){
  put('p','Redirection vers Enable Banking…')
  location.assign(url.href)
  }else if(action==='exchange'){
- if(!/^[a-z0-9]{4}$/i.test(d.ending))throw Error('invalid')
- put('h2','IBAN se terminant par '+d.ending)
- put('p','Vérifie ces quatre caractères dans BoursoBank. En cas de doute, annule la consultation.')
- button('C’est le compte joint · Lancer le test',()=>run('read'))
+ if(!Array.isArray(d.choices)||!d.choices.length)throw Error('empty')
+ put('h2','Quel est le compte joint ?')
+ put('p','Compare les fins d’IBAN avec ton RIB BoursoBank. Maison consultera uniquement le compte que tu confirmes.')
+ if(d.excluded)put('small','Certains comptes ne sont pas affichés car leur IBAN ou leur identifiant ne permet pas de les distinguer. Si le compte joint manque, annule.')
+ const label=put('label','Compte à consulter')
+ label.htmlFor='jointAccount'
+ const select=put('select','')
+ select.id='jointAccount'
+ select.style.cssText='max-width:100%;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:inherit'
+ select.append(new Option('Choisir un compte…','',true,true))
+ for(const item of d.choices){
+ if(!/^[a-z0-9]{4,8}$/i.test(item.ending))throw Error('invalid')
+ select.append(new Option('IBAN •••• '+item.ending,item.choice))
+ }
+ const confirm=button('Confirmer le compte et lancer le test',()=>{if(select.value)return run('read',select.value)})
+ confirm.disabled=true
+ select.onchange=()=>{
+ const item=d.choices.find(x=>x.choice===select.value)
+ confirm.disabled=!item
+ confirm.textContent=item?'Consulter le compte •••• '+item.ending:'Confirmer le compte et lancer le test'
+ }
  button('Annuler et fermer la session',()=>run('cancel'),false)
  }else{
  if(action==='read'){
