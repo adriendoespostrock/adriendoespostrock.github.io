@@ -17,17 +17,22 @@ const agenda=createAgenda($,el,async body=>{
 });
 import {createEnergy} from './energie.js?v=1';
 const energy=createEnergy($('electricite'),body=>db.functions.invoke('maison-energie',{body}));
+import {meals} from './repas.js?v=1';
+const kitchen=meals($('repas'),()=>db);
 function route() {
+  const meal=!!current && location.hash==='#repas';
+  $('repas').hidden=!meal;
+  kitchen(meal?current.id:null);
   const power=!!current && location.hash==='#electricite';
   $('electricite').hidden=!power;
   energy(power?current.id:null);
   const jobs = !!current && location.hash === '#candidatures';
   $('sections').hidden = !current;
-  $('home').hidden = !current || jobs || power;
+  $('home').hidden = !current || jobs || power || meal;
   $('jobs').hidden = !jobs;
-  document.title = power ? "Électricité · Maison" : jobs ? 'Candidatures · Maison' : 'Maison';
+  document.title = meal ? "Repas & courses · Maison" : power ? "Électricité · Maison" : jobs ? 'Candidatures · Maison' : 'Maison';
   for (const link of $('sections').children) {
-    if (link.hash === (jobs?'#candidatures':power?'#electricite':'#accueil')) link.setAttribute('aria-current','page');
+    if (link.hash === (meal?'#repas':jobs?'#candidatures':power?'#electricite':'#accueil')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   if (!jobs) { tracker?.clear(); return; }

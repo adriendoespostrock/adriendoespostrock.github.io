@@ -16,13 +16,14 @@
   <link rel="stylesheet" href="maison.css?v=agenda3">
   <link rel="stylesheet" href="candidatures.css">
   <link rel="stylesheet" href="energie.css?v=1">
-  <script type="module" src="maison.js?v=energie1"></script>
+  <link rel="stylesheet" href="repas.css?v=1">
+  <script type="module" src="maison.js?v=repas1"></script>
   <link rel="stylesheet" href="informations.css?v=1">
 </head>
 <body>
   <header>
     <div class="brand"><img src="icone.svg" width="39" height="39" alt="">Maison</div>
-    <nav id="sections" hidden aria-label="Espace Maison"><a href="#accueil">Accueil</a><a href="#electricite">Électricité</a><a href="#candidatures">Candidatures</a></nav>
+    <nav id="sections" hidden aria-label="Espace Maison"><a href="#accueil">Accueil</a><a href="#electricite">Électricité</a><a href="#repas">Repas &amp; courses</a><a href="#candidatures">Candidatures</a></nav>
     <div id="private"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Espace privé</div>
     <button id="logout" hidden>Déconnexion<svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg></button>
   </header>
@@ -88,6 +89,7 @@
         </section>
       </div>
     </div>
+    <section id="repas" hidden aria-label="Repas et courses"></section>
     <section id="electricite" hidden aria-label="Électricité"></section>
     <section id="jobs" hidden aria-labelledby="jobTitle">
       <div class="banner">

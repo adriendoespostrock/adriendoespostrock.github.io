@@ -1,0 +1,121 @@
+const food={
+ riz:['Riz complet',500,1.3,2,3.4],lent:['Lentilles vertes',500,1.5,2.4,3.6],pois:['Pois chiches égouttés',240,.8,1.15,1.8],rouge:['Haricots rouges égouttés',250,.85,1.3,2],
+ tom:['Tomates concassées',400,.8,1.2,2],car:['Carottes',1000,1.2,1.9,3],oig:['Oignons',500,1,1.5,2.2],bro:['Brocolis surgelés',1000,2.2,3.3,5],ep:['Épinards surgelés',1000,1.9,3,4.8],
+ oeuf:['Œufs',6,1.6,2.3,3.3],pou:['Filets de poulet',400,4,5.9,8.5],pat:['Pommes de terre',1000,1.6,2.4,3.6],ya:['Yaourt nature',500,1,1.6,2.5],feta:['Feta',150,1.9,2.6,3.9],sem:['Semoule complète',500,1.35,2.1,3],pen:['Penne complètes',500,1.1,1.9,3],cit:['Citron',1,.4,.65,1],huile:['Huile d’olive',750,6,8.5,13],cur:['Curry',40,1,1.8,3],cum:['Cumin',40,1,1.8,3],truite:['Filets de truite',250,4.9,6.5,9]
+}
+const recipes=[
+ ['Poulet citron & brocolis',30,{pou:300,bro:400,riz:130,cit:1,huile:10},'Fais cuire le riz selon le paquet. Fais cuire les brocolis à la vapeur 8 min. Dore les dés de poulet dans l’huile jusqu’à cuisson complète à cœur. Ajoute le jus et le zeste, puis les brocolis.'],
+ ['Curry de pois chiches',25,{pois:240,ep:300,tom:400,oig:80,cur:4,riz:120,huile:10},'Lance le riz. Fais revenir l’oignon émincé dans l’huile avec le curry. Ajoute les tomates, les pois chiches rincés et les épinards. Laisse mijoter 15 min à couvert et sers sur le riz.'],
+ ['Lentilles tièdes, carottes et feta',35,{lent:140,car:300,feta:80,cit:1,huile:15,cum:2},'Fais cuire les lentilles dans l’eau selon le paquet. Rôtis les carottes en bâtonnets avec l’huile et le cumin 25 min à 200 °C. Mélange avec les lentilles égouttées, le citron pressé et la feta émiettée.'],
+ ['Chili sin carne',25,{rouge:250,car:150,oig:100,tom:400,cum:4,riz:110,huile:10},'Fais cuire le riz. Fais revenir l’oignon et la carotte râpée dans l’huile 5 min. Ajoute le cumin, les tomates et les haricots rincés. Laisse réduire 15 min puis sers avec le riz.'],
+ ['Penne aux épinards et à la feta',20,{pen:160,ep:350,feta:100,ya:100},'Fais cuire les penne al dente. Fais cuire les épinards à la poêle et laisse évaporer l’eau. Hors du feu, lie avec le yaourt et la feta écrasée. Ajoute les pâtes égouttées.'],
+ ['Poulet au curry, sauce yaourt',30,{pou:300,car:300,oig:100,cur:4,ya:125,sem:130,huile:10},'Dore les morceaux de poulet et l’oignon dans l’huile. Ajoute les carottes émincées, le curry et un fond d’eau. Couvre et cuis jusqu’à cuisson complète du poulet. Prépare la semoule et incorpore le yaourt à la sauce hors du feu.'],
+ ['Œufs à la tomate et aux pois chiches',25,{oeuf:4,tom:400,pois:240,oig:80,cum:3,huile:10},'Fais suer l’oignon dans l’huile. Ajoute le cumin, les pois chiches et la tomate. Réduis 10 min. Forme quatre creux, casse les œufs dedans et couvre jusqu’à cuisson.'],
+ ['Parmentier de lentilles',50,{pat:450,lent:120,car:200,oig:80,tom:200,huile:15},'Cuis les lentilles et les pommes de terre séparément. Fais revenir oignon et carotte râpée dans la moitié de l’huile. Ajoute tomates et lentilles égouttées. Recouvre de pommes de terre écrasées avec le reste d’huile et gratine 12 min à 210 °C.'],
+ ['Truite rôtie et pommes vapeur',30,{truite:250,pat:400,bro:350,cit:1,ya:100},'Fais cuire les pommes de terre à la vapeur et ajoute le brocoli pour les 8 dernières minutes. Enfourne la truite à 180 °C environ 15 min selon l’épaisseur, jusqu’à cuisson à cœur. Sers avec le yaourt citronné.'],
+ ['Semoule aux légumes rôtis',35,{sem:130,pois:240,car:300,oig:100,huile:15,cum:3,cit:1},'Rôtis les carottes et les oignons avec l’huile et le cumin 25 min à 200 °C. Ajoute les pois chiches à mi-cuisson. Fais gonfler la semoule, mélange et arrose de citron.']
+]
+const tiers=['Prix mini','Intermédiaire','Qualité'],unit=k=>['oeuf','cit'].includes(k)?' pièce(s)':k==='huile'?' ml':' g'
+const money=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})
+export function basket(p){
+ const needs={}
+ for(const [i,n] of Object.entries(p.plan||{}))for(const [k,q] of Object.entries(recipes[i][2]))needs[k]=(needs[k]||0)+q*n/2
+ return Object.entries(needs).map(([k,q])=>{
+ const [name,size,...prices]=food[k],count=Math.ceil(q/size),tier=p.tiers?.[k]??p.tier??1
+ const cost=[0,1].map(s=>p.prices?.[[s,k,tier]]??prices[tier])
+ return {name,k,q,count,size,tier,cost,skip:p.stock?.[k],done:p.done?.[k],shop:p.shop===2?Number(cost[1]<cost[0]):p.shop||0}
+ })
+}
+export function meals(root,getDb){
+ let user=null,token=0,row,busy=false,tab=0,filter=0
+ const el=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!=null)a.textContent=text;parent.append(a);return a}
+ const btn=(p,label,fn,on=false)=>{const b=el(p,'button',label);b.type='button';b.onclick=fn;b.setAttribute('aria-pressed',String(on));return b}
+ const line=p=>el(p,'div',null,'mline')
+ function select(p,list,index,fn,label){const a=el(p,'select');a.setAttribute('aria-label',label);list.forEach(v=>el(a,'option',v));a.selectedIndex=index;a.onchange=()=>fn(a.selectedIndex);return a}
+ function check(p,label,val,fn){const l=el(p,'label'),a=el(l,'input');a.type='checkbox';a.checked=!!val;l.append(' '+label);a.onchange=()=>fn(a.checked)}
+ async function load(change){
+ if(busy)return
+ const id=token;busy=true;root.inert=true
+ const expanded=[...root.querySelectorAll('details[open]')].map(a=>a.id)
+ try{
+ let q=getDb().from('maison_repas')
+ if(change){
+ const panier=structuredClone(row.panier);change(panier)
+ q=q.update({panier,version:row.version+1}).eq('version',row.version)
+ }
+ const {data,error}=await q.select('panier,version').eq('id',1).maybeSingle()
+ if(id!==token)return
+ if(error)throw error
+ if(!data&&change){busy=false;await load();if(id===token)root.prepend('Le panier a changé sur un autre appareil. Refais ta modification.');return}
+ if(!data)throw Error()
+ row=data;render()
+ root.querySelectorAll('details').forEach(a=>a.open=expanded.includes(a.id))
+ }catch{if(id===token){root.replaceChildren();el(root,'p','Chargement ou enregistrement impossible. Vérifie le panier avant de recommencer.');btn(root,'Recharger',()=>load())}}
+ finally{if(id===token){busy=false;root.inert=false}}
+ }
+ function render(){
+ root.replaceChildren()
+ const p=row.panier,items=basket(p),shops=p.shops,plan=p.plan||{}
+ const top=line(root);el(top,'h1','Repas & courses');btn(top,'Actualiser',()=>load())
+ const nav=line(root)
+ btn(nav,'Recettes',()=>{tab=0;render()},!tab)
+ btn(nav,'Panier · '+items.filter(i=>!i.skip&&!i.done).length,()=>{tab=1;render()},!!tab)
+ const total=s=>items.reduce((a,i)=>a+(i.skip?0:i.count*i.cost[s??i.shop]),0)
+ const net=s=>money(total(s)*(p.discount ? 0.95 : 1))
+ el(nav,'strong',Object.values(plan).reduce((a,n)=>a+n,0)+' portions · ≈ '+net()+(p.discount?' après remise':''))
+ if(!tab){
+ const filters=line(root)
+ ;['Tout','Végétarien','Volaille','Poisson','30 min ou moins','Mes repas'].forEach((v,i)=>btn(filters,v,()=>{filter=i;render()},filter===i))
+ const grid=el(root,'div',null,'mgrid')
+ recipes.forEach(([title,min,ing,steps],i)=>{
+ const n=plan[i]||0
+ if(![true,!ing.pou&&!ing.truite,ing.pou,ing.truite,min<=30,n][filter])return
+ const box=el(grid,'article',null,n?'picked':'')
+ el(box,'small',min+' min  ·  '+(ing.pou?'Volaille':ing.truite?'Poisson':'Végétarien'))
+ el(box,'h2',title)
+ const d=el(box,'details');d.id='recipe'+i;el(d,'summary','Préparation pour '+(n||2)+' personnes')
+ const list=el(d,'ul');for(const [k,v] of Object.entries(ing))el(list,'li',food[k][0]+' · '+v*(n||2)/2+unit(k))
+ el(d,'p',steps)
+ const adjust=x=>load(a=>{a.plan??={};if(x)a.plan[i]=x;else delete a.plan[i];for(const k in ing)if(a.done)delete a.done[k]})
+ const l=line(box)
+ if(n){btn(l,'−',()=>adjust(n-1));el(l,'strong',n+' portion'+(n>1?'s':''));btn(l,'+',()=>adjust(n+1));btn(l,'Retirer',()=>adjust(0))}
+ else btn(l,'Ajouter pour deux',()=>adjust(2),true)
+ })
+ if(!grid.children.length)el(grid,'p','Ajoute un plat depuis l’onglet Tout.')
+ return
+ }
+ if(!items.length){el(root,'p','Choisis une recette pour préparer la liste de courses.');return}
+ const options=line(root)
+ select(options,[...shops,'Répartir au moins cher'],p.shop||0,v=>load(a=>{a.shop=v}),'Enseigne')
+ select(options,tiers,p.tier??1,v=>load(a=>{a.tier=v;a.tiers={}}),'Gamme pour tout le panier')
+ check(options,'Simuler −5 % BoursoBank',p.discount,v=>load(a=>a.discount=v))
+ const stats=el(root,'div',null,'mgrid')
+ ;[...shops,'Panier choisi'].forEach((s,i)=>{const c=el(stats,'article',null,i===2?'picked':'');el(c,'small',s);el(c,'h2','≈ '+net(i===2?undefined:i));if(p.discount)el(c,'small',money(total(i===2?undefined:i))+' avant remise')})
+ el(root,'p','Estimations par paquet, identiques dans les deux enseignes au départ. Saisis les prix du drive pour affiner la comparaison. À égalité, la répartition privilégie Auchan. Les articles cochés restent inclus, ceux déjà en stock sont déduits.')
+ el(root,'small','Prix mini · premier prix   /   Intermédiaire · marque du distributeur   /   Qualité · bio ou label selon disponibilité. Changer la gamme globale réinitialise les choix individuels.')
+ const links=line(root)
+ shops.forEach((s,i)=>{const a=el(links,'a',s);a.href=['https://www.auchan.fr/magasins/drive/auchan-drive-villebon/s-977','https://www.carrefour.fr/magasin/massy'][i];a.target='_blank';a.rel='noopener noreferrer'})
+ for(const {k,name,shop,tier,count,size,cost,q,skip,done} of items.sort((a,b)=>a.shop-b.shop)){
+ const box=el(root,'article',null,skip||done?'dim':'')
+ const l=line(box),set=(key,v)=>load(a=>{a[key]??={};a[key][k]=v})
+ check(l,name,done,v=>set('done',v))
+ el(l,'span',q+unit(k)+' nécessaires · '+count+' × '+size+unit(k))
+ el(l,'strong',skip?'En stock':shops[shop]+' · '+money(count*cost[shop]))
+ const sub=line(box)
+ check(sub,'Déjà en stock',skip,v=>set('stock',v))
+ select(sub,tiers,tier,v=>set('tiers',v),'Gamme pour '+name)
+ const d=el(box,'details');d.id='item'+k;el(d,'summary','Chercher et ajuster les prix')
+ shops.forEach((s,i)=>{
+ const r=line(d),a=el(r,'a',s+' ↗')
+ const query=name.replace(' égouttés','')+(tier===2?' bio':tier===1?(i?' Carrefour':' Auchan'):'')
+ a.href=(i?'https://www.carrefour.fr/s?q=':'https://www.auchan.fr/recherche?text=')+encodeURIComponent(query);a.target='_blank';a.rel='noopener noreferrer'
+ const key=[i,k,tier],price=p.prices?.[key]
+ el(r,'span',(price==null?'Estimé':'Saisi')+' · '+money(cost[i])+' / '+size+unit(k))
+ const input=el(r,'input');input.type='number';input.inputMode='decimal';input.min='0.01';input.step='0.01';input.placeholder='Prix €';input.value=price??'';input.setAttribute('aria-label','Prix du paquet chez '+s)
+ btn(r,'Valider',()=>{if(input.reportValidity())load(a=>{a.prices??={};if(input.value)a.prices[key]=+input.value;else delete a.prices[key]})})
+ })
+ }
+ btn(root,'Terminer les courses',()=>{if(confirm('Vider les repas et les coches pour vous deux ? Les prix saisis seront conservés.'))load(a=>{a.plan={};a.done={};a.stock={}})})
+ }
+ return id=>{if(id===user)return;user=id;token++;busy=false;root.inert=false;row=null;tab=filter=0;root.replaceChildren();if(id){el(root,'p','Chargement du panier partagé…');load()}}
+}
