@@ -47,18 +47,6 @@ input{display:block;font:inherit;width:100%;padding:12px 14px;color:var(--ink);b
 #filters button{padding:8px 14px;gap:7px}
 #filters button:not(:first-child)::before{content:"";width:10px;height:10px;border-radius:100%;background:#4285de;box-shadow:0 0 0 1px #fff9}
 #filters button:nth-child(3)::before{background:#e78439}
-#viewer{overflow:auto;background:white;border-radius:14px;border:1px solid var(--line)}
-iframe{display:block;width:100%;height:clamp(510px,60vh,730px);border:0}
-#viewer p{padding:18px}
-.agendaActions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:18px 0 10px}
-.agendaActions a{display:inline-flex;align-items:center;min-height:42px}
-#openBoth{background:var(--pine);color:#fff;text-decoration:none;padding:10px 16px;border-radius:22px}
-#openBoth:hover{background:#103e34}
-#agenda details[open]{background:#f1f5ed;padding:14px;border-radius:14px}
-#refresh{margin-left:auto;padding:10px}
-details{margin-top:8px;font-size:14px}
-details p{margin:10px 0}
-summary{font-weight:500}
 .dose{margin-top:21px;padding-top:21px;border-top:1px solid var(--line)}
 .row{flex-wrap:wrap;gap:6px}
 .row strong{font-size:16px}
@@ -109,11 +97,50 @@ summary{font-weight:500}
  #filters button{font-size:13px;padding:8px 10px}
  #logout{font-size:13px;padding:8px 11px}
  #private{font-size:13px;gap:5px}
- #viewer{margin-inline:-9px}
+
 }
 @media(max-width:375px){.welcome{padding:22px 18px}#filters{gap:4px}#filters button{padding-inline:7px}.banner .garden{left:61%}#today{font-size:12px}}
-@media(max-width:540px),(min-width:761px) and (max-width:915px){
- .agendaActions{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:14px 0 4px}
- #openBoth{grid-column:1/-1;justify-content:center}
- #agenda summary{font-size:13px}
+#agendaBar,.period,#calendarFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#agendaBar{margin:18px 0 12px}
+#agendaBar button{padding:8px 12px}
+.period{margin-right:auto;flex-wrap:nowrap}
+.period strong{font-size:15px;text-align:center}
+.period strong::first-letter,.calDay h3::first-letter{text-transform:uppercase}
+#agendaBar .period button{font:24px/1 Georgia;min-width:40px;padding:4px 10px 7px}
+#agendaMessage{font-size:14px;color:#86502b;margin:10px 0}
+#agendaMessage:empty{display:none}
+#viewer{overflow-wrap:anywhere;max-height:68vh;overflow-y:auto;scrollbar-width:thin}
+#viewer h3{margin:0}
+.agendaSetup{border-radius:16px;background:#eff4e9;padding:22px}
+.agendaSetup h3{font:25px/1.2 Georgia,serif;letter-spacing:-.03em}
+.agendaSetup p,.agendaSetup details{margin:10px 0 0;font-size:14px}
+.agendaSetup button{width:auto;margin:18px 0 0}
+.agendaSetup details p{font-size:13px}
+.calDay{border-top:1px solid var(--line);padding:14px 0}
+.calDay h3{font-size:15px}
+.calEvent{display:grid;grid-template-columns:115px minmax(0,1fr);align-items:start;gap:12px;padding:10px 0 0;font-size:15px}
+.calEvent time{font-size:13px;font-weight:600;line-height:1.75}
+.calEvent div{border-left:3px solid var(--cal);padding-left:12px}
+.calEvent span,.empty,#calendarFoot{display:block;color:var(--muted);font-size:13px}
+.calEvent span{white-space:pre-line}
+.empty{margin-top:5px}
+#calendarFoot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+#unlink{min-height:36px;font-size:12px;padding:6px 12px}
+.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 18px;text-align:center}
+.monthGrid>span{font-size:12px;color:var(--muted);padding:6px 0}
+.monthGrid button{border:1px solid transparent;border-radius:12px;padding:5px;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.monthGrid button[aria-current]{border-color:#428563}
+.monthGrid .outside{color:#73867e}
+.dots{display:flex;height:7px;gap:3px}
+.blue{--cal:#4285de}
+.orange{--cal:#e78439}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--cal)}
+@media(max-width:550px),(min-width:761px) and (max-width:935px){
+ .period:has(#prev:not([hidden])){width:100%;justify-content:space-between}
+ #agendaBar #now{margin-right:auto}
+ .calEvent{grid-template-columns:minmax(0,1fr);gap:2px;border-left:3px solid var(--cal);padding:0 0 0 10px;margin-top:11px}
+ .calEvent div{border:0;padding:0}
+ .monthGrid{gap:2px}
+ .monthGrid button{padding-inline:1px}
+ .agendaSetup{padding:16px}
 }
