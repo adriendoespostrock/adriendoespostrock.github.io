@@ -9,8 +9,11 @@ const messages={
  authlink:'Le lien d’autorisation reçu ne correspond pas aux adresses attendues. La redirection est bloquée.',
  session:'La session ne correspond pas à la banque attendue ou son identifiant est invalide.',
  expired:'La demande a expiré ou a déjà été utilisée. Recommence dans ce même onglet.',
+ nouid:'Aucun compte avec un accès en lecture. Vérifie que le compte joint est lié à Maison dans Enable Banking.',
+ nodigits:'Compte reçu sans fin d’IBAN ni numéro de compte reconnaissable. Le test s’arrête avant la lecture du solde.',
+ metadata:'Impossible de récupérer les identifiants complémentaires auprès d’Enable Banking. Réessaie plus tard.',
  empty:'Aucun compte transmis. Vérifie les comptes liés à Maison dans Enable Banking.',
- ambiguous:'Les fins d’IBAN sont identiques. Impossible de distinguer les comptes. Vérifie les comptes liés dans Enable Banking.',
+ ambiguous:'Les identifiants visibles sont identiques. Impossible de distinguer les comptes. Vérifie les comptes liés dans Enable Banking.',
  selection:'La sélection du compte est invalide. Relance le test.',
  invalid:'Impossible de vérifier le compte et son IBAN. Le test a été interrompu.',
  missing:'Configuration bancaire incomplète.',pem:'Clé de signature indisponible.',
@@ -50,7 +53,7 @@ export function bankScreen(root,invoke){
  if(d.restricted){put('p','Ce test est réservé au membre du foyer qui a configuré la connexion.');return}
  if(action==='status'){
  put('h2','Tester la connexion')
- put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant la fin de son IBAN.')
+ put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant les derniers caractères indiqués sur ton RIB.')
  put('p','Ce test est personnel. Maison ne conserve aucun historique de tes opérations. Aucun paiement ni suivi automatique ne sera lancé.')
  button('Autoriser la consultation',()=>run('start'))
  }else if(action==='start'){
@@ -61,7 +64,7 @@ export function bankScreen(root,invoke){
  }else if(action==='exchange'){
  if(!Array.isArray(d.choices)||!d.choices.length)throw Error('empty')
  put('h2','Quel est le compte joint ?')
- put('p','Compare les fins d’IBAN avec ton RIB BoursoBank. Maison consultera uniquement le compte que tu confirmes.')
+ put('p','Compare la fin de l’IBAN, du RIB complet ou du numéro de compte avec la rubrique correspondante de ton RIB BoursoBank. Maison consultera uniquement le compte que tu confirmes.')
  if(d.excluded)put('small','Certains comptes ne sont pas affichés car leur IBAN ou leur identifiant ne permet pas de les distinguer. Si le compte joint manque, annule.')
  const label=put('label','Compte à consulter')
  label.htmlFor='jointAccount'
@@ -71,7 +74,7 @@ export function bankScreen(root,invoke){
  select.append(new Option('Choisir un compte…','',true,true))
  for(const item of d.choices){
  if(!/^[a-z0-9]{4,8}$/i.test(item.ending))throw Error('invalid')
- select.append(new Option('IBAN •••• '+item.ending,item.choice))
+ select.append(new Option((item.kind==='number'?'N° de compte':item.kind==='bban'?'RIB complet':'IBAN')+' •••• '+item.ending,item.choice))
  }
  const confirm=button('Confirmer le compte et lancer le test',()=>{if(select.value)return run('read',select.value)})
  confirm.disabled=true
