@@ -9,9 +9,30 @@ const el = (tag, text, cls) => {
   return node;
 };
 let db, current = null, version = 0, calendars = [], selection = 'all';
+let tracker;
+function route() {
+  const jobs = !!current && location.hash === '#candidatures';
+  $('sections').hidden = !current;
+  $('home').hidden = !current || jobs;
+  $('jobs').hidden = !jobs;
+  document.title = jobs ? 'Candidatures · Maison' : 'Maison';
+  for (const link of $('sections').children) {
+    if ((link.hash === '#candidatures') === jobs) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (!jobs) { tracker?.clear(); return; }
+  const owner = current.id;
+  import('./candidatures.js').then(({createTracker}) => {
+    if (owner !== current?.id || $('jobs').hidden) return;
+    tracker ??= createTracker(db);
+    tracker.start(owner);
+  }).catch(() => { $('jobNotice').textContent = 'Suivi indisponible. Recharge la page.'; });
+}
+window.addEventListener('hashchange', route);
 const paris = {timeZone:'Europe/Paris'};
 function clearHome() {
   current = null;
+  route();
   calendars = [];
   selection = 'all';
   $('home').hidden = true;
@@ -125,7 +146,7 @@ async function enter(user, force = false) {
     if (!members.has(user.id)) return lock('Ce compte ne fait pas partie du foyer.',true);
     current = {id:user.id,members};
     $('gate').hidden = true;
-    $('home').hidden = false;
+    route();
     $('warning').hidden = true;
     $('email').value = '';
     $('password').value = '';

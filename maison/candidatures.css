@@ -1,0 +1,107 @@
+.jobDefs{position:absolute;width:0;height:0}
+#sections{display:flex;padding:4px;background:#e6ebe0;border-radius:28px}
+#sections a{padding:9px 19px;text-decoration:none;border-radius:22px}
+#sections a[aria-current]{background:var(--paper);box-shadow:0 2px 6px #193f3515}
+#sections a:hover{color:#8e421c}
+#jobs .banner{padding:28px 34px}
+#jobs .banner>div:first-child{max-width:70%}
+#jobs .garden{inset-inline-start:54%}
+#jobTitle{font-size:clamp(2.35rem,4.6vw,3.8rem)}
+#upcoming{margin-top:14px;overflow-wrap:anywhere;color:var(--ink)}
+.personal{display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:.875rem;font-weight:600}
+.personal svg{width:16px;height:16px}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+#jobs button,#jobs select,#jobForm label{font-size:.875rem}
+#jobs .metric{display:grid;grid-template-columns:auto 1fr auto;text-align:left;gap:12px;padding:20px;border-radius:18px;background:var(--paper);border-color:var(--line)}
+.metric svg{width:40px;height:40px;padding:9px;border-radius:14px;background:#e2edde;color:#285e44}
+.metric:nth-child(2) svg{background:#f9ecd4;color:#894714}
+.metric:nth-child(3) svg{background:#dcebed;color:#285673}
+.metric:nth-child(4) svg{background:#fbe2d7;color:#9e3b15}
+.metric strong{font:normal 2.25rem/1 Georgia,serif;font-variant-numeric:lining-nums}
+#jobs .metric:hover{border-color:var(--pine)}
+#jobs .metric[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+#jobs .metric[aria-pressed=true] svg{background:#ffffff24;color:white}
+#jobs .board{padding:0}
+.jobTools,.boardFoot,.jobActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jobTools{padding:22px 24px}
+#jobs .solid{margin:0;width:auto;min-height:44px;padding:11px 18px;border-radius:24px;justify-content:center}
+#jobNew,#saveJob{margin-inline-start:auto!important}
+#jobs select{appearance:none;min-height:44px;padding:10px 38px 10px 15px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%;background-repeat:no-repeat}
+#jobs .searchBox{position:relative;display:flex;align-items:center;flex:1 1 200px;max-width:330px;margin:0}
+.searchBox svg{position:absolute;left:15px;color:var(--muted)}
+.searchBox input{background:transparent;font-size:1rem;font-weight:400;border-radius:24px;height:44px;padding-left:44px}
+#jobs .round,#jobReload{padding:0;width:42px;height:42px;border-radius:50%}
+.jobGrid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(110px,.78fr) minmax(165px,1fr) minmax(105px,.8fr) 42px;gap:15px;align-items:center;padding:22px 26px}
+.listHeader{background:#f0f3eb;padding-block:12px;font-size:.875rem;font-weight:600;color:#455f54}
+.jobRow+.jobRow,.boardFoot{border-top:1px solid var(--line)}
+.jobRow:hover{background:#f8faf5}
+.jobInfo{overflow-wrap:anywhere}
+#jobs .jobName{display:block;color:var(--ink);font-size:1.0625rem;line-height:1.35;text-align:left;min-height:0;border:none;border-radius:0;padding:0;background:transparent}
+.jobName:hover{text-decoration:underline}
+.jobInfo .company{margin:4px 0 2px;color:var(--ink)}
+.jobMeta,.jobDate,.boardFoot,small{font-size:.875rem;color:var(--muted)}
+.jobDate{color:var(--ink);font-variant-numeric:tabular-nums}
+.offerLink{display:inline-block;margin-top:8px}
+.stage{display:inline-block;padding:6px 11px;font-size:.875rem;font-weight:600;border-radius:20px;background:#e9ede9;color:#3e5348}
+.stage.received,.stage.accepted{background:#e2efde;color:#27583b}
+.stage.sent,.stage.offer{color:#724314;background:#f9ecd4}
+.stage.interview{background:#dcebed;color:#24516c}
+.stage.rejected{background:#fae3da;color:#82361d}
+.isDue{color:#a03915;font-weight:bold}
+.jobEmpty{padding:48px 24px;text-align:center}
+.boardFoot{min-height:56px;padding:8px 26px;justify-content:space-between}
+#resetJobs{border:none;text-decoration:underline;text-underline-offset:3px}
+#jobNotice:not(:empty){padding:0 24px 18px}
+#jobDialog{padding:0;width:min(620px,96vw);max-height:92dvh;border:0;border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 24px 75px #152e2845}
+#jobDialog::backdrop{background:#112e29a3}
+#jobForm{margin:0;padding:24px}
+#jobForm h2{font-size:1.9rem}
+.jobFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px;margin-top:22px}
+#jobForm label{margin:0;min-width:0}
+#jobForm :is(input,textarea,select){margin-top:5px;width:100%;font-size:1rem;font-weight:400;border:1px solid #c8d1c5;background-color:white;border-radius:11px;min-height:44px}
+#jobForm :is(input,textarea){padding:10px 12px;min-width:0}
+#jobForm textarea{font-family:inherit;color:inherit;resize:vertical;display:block}
+#jobForm small{font-weight:400;display:block;margin-top:5px}
+.wide{grid-column:1/-1}
+.jobActions{margin-top:20px}
+#formError:not(:empty){color:#9e321b;margin-top:14px}
+@media(max-width:980px){
+ #jobs .metric{padding:15px;gap:9px}
+ .metric svg{width:33px;height:33px;padding:6px}
+ .jobTools,.jobGrid,.boardFoot{padding-inline:16px}
+ .jobGrid{gap:9px}
+ #jobs .searchBox{max-width:none;flex-basis:100%}
+}
+@media(max-width:790px){
+ header:has(#sections:not([hidden])){flex-wrap:wrap;height:auto;margin:15px 0;gap:14px}
+ #sections{order:3;width:100%}
+ #sections a{flex:1;text-align:center}
+ #jobs .banner{padding:22px 18px}
+ #jobs .banner>div:first-child{max-width:100%}
+ #jobs .garden{opacity:.28;inset-inline-start:56%}
+ #jobTitle{font-size:clamp(1.95rem,8vw,2.7rem)}
+ #upcoming{font-size:.9375rem;max-width:84%}
+ #metrics{grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+ #jobs .metric{padding:13px 11px;gap:6px;border-radius:14px}
+ .metric strong{font-size:1.75rem}
+ .listHeader{display:none}
+ .jobRow{grid-template-columns:1fr auto;gap:10px;padding-block:18px;border-top:1px solid var(--line)}
+ .jobRow .round{grid-area:1/2;align-self:start}
+ .jobStatus{grid-area:2/1/3/3}
+ .jobDate{grid-column:1/-1;display:flex;justify-content:space-between}
+ .jobDate:before{content:'Envoi';color:var(--muted)}
+ .reminder:before{content:'Relance'}
+ .jobTools{gap:7px;padding:14px}
+ #jobStage{min-width:0;flex:1;width:90px}
+ #jobArchive{padding-inline:10px}
+ #jobArchive svg{display:none}
+ #jobs #jobNew{width:100%;order:-1}
+}
+@media(max-width:520px){
+ .jobFields{grid-template-columns:minmax(0,1fr)}
+ #jobForm{padding:17px}
+ #jobForm h2{font-size:1.55rem}
+ .personal{font-size:.8125rem}
+ #jobs .metric svg{width:26px;height:26px;padding:4px}
+}
+@media(max-width:395px){#jobs .metric svg{display:none}#jobs .metric{grid-template-columns:1fr auto}}
