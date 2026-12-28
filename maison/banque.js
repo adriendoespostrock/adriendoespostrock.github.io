@@ -36,26 +36,39 @@ export function bankScreen(root,invoke){
  sessionStorage.removeItem(key)
  button('Revenir aux finances',()=>run('status'),false)
  }
- async function run(action,choice){
+ async function run(action,choice,remember=false){
  const n=++seq
  clear()
  put('p',action==='dashboard'?'Analyse des opérations sur 90 jours…':'Vérification de la connexion…').role='status'
  try{
  if(action==='start')sessionStorage.setItem(key,crypto.randomUUID())
  const nonce=sessionStorage.getItem(key)
- if(!nonce&&!['status','error'].includes(action))throw Error('expired')
+ if(!nonce&&!['status','error','resume','disconnect'].includes(action))throw Error('expired')
  if(action==='error')throw Error('return')
- const {data:d,error}=await invoke({action,nonce,choice})
+ const {data:d,error}=await invoke({action,nonce,choice,remember})
  if(n!==seq)return
  if(error||!d)throw Error('service')
  if(d.error)throw Error(d.error)
  clear()
  if(d.restricted){put('p','Cet espace est réservé au membre du foyer qui a configuré la connexion.');return}
+ if(action==='status'&&d.until&&Date.parse(d.until)>Date.now())return run('resume')
+ if((action==='resume'||action==='dashboard'||action==='status')&&d.until){
+ sessionStorage.removeItem(key)
+ if(d.rows)dashboard(root,d)
+ else put('p','Connexion expirée ou indisponible. Déconnecte le compte pour renouveler l’autorisation.')
+ put('small','Connexion mémorisée au plus tard jusqu’au '+new Date(d.until).toLocaleDateString('fr-FR')+'.')
+ button('Actualiser',()=>run('status'))
+ button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ? La prochaine consultation demandera une validation bancaire.'))return run('disconnect')},false)
+ return
+ }
+ if(action==='resume')return run('status')
  if(action==='status'){
  put('h2','Analyser les 90 derniers jours')
  put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant les derniers caractères indiqués sur ton RIB.')
  put('p','Solde, entrées et sorties, catégories et prélèvements possibles. Les résultats disparaissent en quittant cet onglet de Maison. Maison ne conserve aucun historique de tes opérations. Aucun paiement ni suivi automatique ne sera lancé.')
- button('Ouvrir mon tableau de bord',()=>run('start'))
+ put('p','En mémorisant la connexion, tu permets à ton profil Maison de relire le compte choisi à chaque ouverture des finances, pendant 180 jours maximum. La référence est chiffrée dans Supabase et tu peux la supprimer à tout moment.')
+ button('Connecter et mémoriser',()=>run('start',null,true))
+ button('Consulter une seule fois',()=>run('start'),false)
  }else if(action==='start'){
  const url=new URL(d.url)
  if(!validBankLink(url.href))throw Error('authlink')
@@ -65,6 +78,7 @@ export function bankScreen(root,invoke){
  if(!Array.isArray(d.choices)||!d.choices.length)throw Error('empty')
  put('h2','Quel est le compte joint ?')
  put('p','Compare la fin de l’IBAN, du RIB complet ou du numéro de compte avec la rubrique correspondante de ton RIB BoursoBank. Maison consultera uniquement le compte que tu confirmes.')
+ if(d.until)put('small','En confirmant, tu mémorises la connexion au compte choisi jusqu’au '+new Date(d.until).toLocaleDateString('fr-FR')+' au maximum.')
  if(d.excluded)put('small','Certains comptes ne sont pas affichés car leur IBAN ou leur identifiant ne permet pas de les distinguer. Si le compte joint manque, annule.')
  const label=put('label','Compte à consulter')
  label.htmlFor='jointAccount'
@@ -94,6 +108,7 @@ export function bankScreen(root,invoke){
  }catch(e){
  if(n!==seq)return
  clear()
+ if(action==='resume')button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ?'))return run('disconnect')},false)
  put('p',messages[e.message]||(e.message==='return'?'Autorisation annulée ou retour invalide.':'Connexion impossible pour le moment. Réessaie depuis Maison.')).role='alert'
  reset()
  }
