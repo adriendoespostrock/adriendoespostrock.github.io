@@ -95,6 +95,21 @@ export function meals(root,getDb){
  ;[...shops,'Panier choisi'].forEach((s,i)=>{const c=el(stats,'article',null,i===2?'picked':'');el(c,'small',s);el(c,'h2','≈ '+net(i===2?undefined:i));if(p.discount)el(c,'small',money(total(i===2?undefined:i))+' avant remise')})
  el(root,'p','Estimations par paquet, identiques dans les deux enseignes au départ. Saisis les prix du drive pour affiner la comparaison. À égalité, la répartition privilégie Auchan. Les articles cochés restent inclus, ceux déjà en stock sont déduits.')
  el(root,'small','Prix mini · premier prix   /   Intermédiaire · marque du distributeur   /   Qualité · bio ou label selon disponibilité. Changer la gamme globale réinitialise les choix individuels.')
+ const drive=el(root,'article',null,'picked')
+ el(drive,'h2','Préparer mes Drives')
+ const ready=!!document.documentElement.dataset.maisonDrive
+ const send=items.filter(a=>!a.skip&&!a.done).map(({name,q,k,count,tier})=>({name,q,unit:unit(k),tier,count}))
+ if(!ready){
+ el(drive,'p','Sur Chrome pour ordinateur, décompresse le ZIP puis ouvre chrome://extensions. Active le mode développeur, charge le dossier non empaqueté et recharge Maison.')
+ const dl=el(drive,'a','Télécharger Maison Drive · version bêta');dl.href='./Maison-Drive.zip';dl.download='Maison-Drive.zip'
+ }else if(send.length){
+ el(drive,'p','Les produits cochés ou en stock sont exclus. Vérifie les références et les quantités avant les ajouts. La comparaison porte sur les résultats lisibles de chaque Drive.')
+ const actions=line(drive)
+ ;[...shops,'Optimiser sur les deux Drives'].forEach((label,mode)=>{
+ const b=btn(actions,label,()=>{},mode===2)
+ b.dataset.course=JSON.stringify({mode,shops,items:send,discount:!!p.discount})
+ })
+ }else el(drive,'p','Tous les ingrédients sont cochés ou déjà en stock.')
  const links=line(root)
  shops.forEach((s,i)=>{const a=el(links,'a',s);a.href=['https://www.auchan.fr/magasins/drive/auchan-drive-villebon/s-977','https://www.carrefour.fr/magasin/massy'][i];a.target='_blank';a.rel='noopener noreferrer'})
  for(const {k,name,shop,tier,count,size,cost,q,skip,done} of items.sort((a,b)=>a.shop-b.shop)){
