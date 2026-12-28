@@ -28,7 +28,31 @@ export function basket(p){
  return {name,k,q,count,size,tier,cost,skip:p.stock?.[k],done:p.done?.[k],shop:p.shop===2?Number(cost[1]<cost[0]):p.shop||0}
  })
 }
+export function driveURL(r){
+ if(!r||![0,1].includes(r.s)||typeof r.path!=='string'||!/^\/(?![\/\\])/.test(r.path)||r.path.length>800)return null
+ const base=r.s?'https://www.carrefour.fr':'https://www.auchan.fr'
+ const u=new URL(r.path,base)
+ return u.origin===base&&(r.s?u.pathname.startsWith('/p/'):u.pathname.includes('/pr-'))?u.href:null
+}
 export function meals(root,getDb){
+ let pending
+ document.addEventListener('maison-liste',async e=>{
+ const {id,token,items}=JSON.parse(e.detail)
+ let ok=false
+ try{
+ if(!user||busy||!pending||pending.token!==token||pending.version!==row.version||!items?.length||items.length>50)return
+ const active=basket(row.panier).filter(i=>!i.done&&!i.skip)
+ const picks={}
+ for(const r of items){
+ if(!active.some(i=>i.k===r.k&&i.q===r.q)||!driveURL(r)||!Number.isInteger(r.qty)||r.qty<1||r.qty>20||!Number.isInteger(r.price)||r.price<=0||typeof r.title!=='string'||r.title.length>180)return
+ picks[r.k]=r
+ }
+ tab=1
+ ok=!!await load(a=>{a.refs={...a.refs,...picks}})
+ if(ok){pending=null;root.querySelector('#driveList')?.scrollIntoView({block:'start'})}
+ }finally{document.dispatchEvent(new CustomEvent(id,{detail:ok}))}
+ })
+
  let user=null,token=0,row,busy=false,tab=0,filter=0
  const el=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!=null)a.textContent=text;parent.append(a);return a}
  const btn=(p,label,fn,on=false)=>{const b=el(p,'button',label);b.type='button';b.onclick=fn;b.setAttribute('aria-pressed',String(on));return b}
@@ -52,6 +76,7 @@ export function meals(root,getDb){
  if(!data)throw Error()
  row=data;render()
  root.querySelectorAll('details').forEach(a=>a.open=expanded.includes(a.id))
+ return true
  }catch{if(id===token){root.replaceChildren();el(root,'p','Chargement ou enregistrement impossible. Vérifie le panier avant de recommencer.');btn(root,'Recharger',()=>load())}}
  finally{if(id===token){busy=false;root.inert=false}}
  }
@@ -61,8 +86,9 @@ export function meals(root,getDb){
  const top=line(root);el(top,'h1','Repas & courses');btn(top,'Actualiser',()=>load())
  const nav=line(root)
  btn(nav,'Recettes',()=>{tab=0;render()},!tab)
- btn(nav,'Panier · '+items.filter(i=>!i.skip&&!i.done).length,()=>{tab=1;render()},!!tab)
- const total=s=>items.reduce((a,i)=>a+(i.skip?0:i.count*i.cost[s??i.shop]),0)
+ btn(nav,'Liste · '+items.filter(i=>!i.skip&&!i.done).length,()=>{tab=1;render()},!!tab)
+ const ref=i=>p.refs?.[i.k]?.q===i.q&&driveURL(p.refs[i.k])?p.refs[i.k]:null
+ const total=s=>items.reduce((a,i)=>{const r=ref(i);return a+(i.skip?0:r&&(s==null||s===r.s)?r.qty*r.price/100:i.count*i.cost[s??i.shop])},0)
  const net=s=>money(total(s)*(p.discount ? 0.95 : 1))
  el(nav,'strong',Object.values(plan).reduce((a,n)=>a+n,0)+' portions · ≈ '+net()+(p.discount?' après remise':''))
  if(!tab){
@@ -78,7 +104,7 @@ export function meals(root,getDb){
  const d=el(box,'details');d.id='recipe'+i;el(d,'summary','Préparation pour '+(n||2)+' personnes')
  const list=el(d,'ul');for(const [k,v] of Object.entries(ing))el(list,'li',food[k][0]+' · '+v*(n||2)/2+unit(k))
  el(d,'p',steps)
- const adjust=x=>load(a=>{a.plan??={};if(x)a.plan[i]=x;else delete a.plan[i];for(const k in ing)if(a.done)delete a.done[k]})
+ const adjust=x=>load(a=>{a.plan??={};if(x)a.plan[i]=x;else delete a.plan[i];for(const k in ing){if(a.done)delete a.done[k];if(a.refs)delete a.refs[k]}})
  const l=line(box)
  if(n){btn(l,'−',()=>adjust(n-1));el(l,'strong',n+' portion'+(n>1?'s':''));btn(l,'+',()=>adjust(n+1));btn(l,'Retirer',()=>adjust(0))}
  else btn(l,'Ajouter pour deux',()=>adjust(2),true)
@@ -93,33 +119,51 @@ export function meals(root,getDb){
  check(options,'Simuler −5 % BoursoBank',p.discount,v=>load(a=>a.discount=v))
  const stats=el(root,'div',null,'mgrid')
  ;[...shops,'Panier choisi'].forEach((s,i)=>{const c=el(stats,'article',null,i===2?'picked':'');el(c,'small',s);el(c,'h2','≈ '+net(i===2?undefined:i));if(p.discount)el(c,'small',money(total(i===2?undefined:i))+' avant remise')})
- el(root,'p','Estimations par paquet, identiques dans les deux enseignes au départ. Saisis les prix du drive pour affiner la comparaison. À égalité, la répartition privilégie Auchan. Les articles cochés restent inclus, ceux déjà en stock sont déduits.')
+ el(root,'p','Les références enregistrées utilisent le prix relevé. Les autres prix sont estimés par paquet. Saisis les prix du drive pour affiner la comparaison. À égalité, la répartition privilégie Auchan. Les articles cochés restent inclus, ceux déjà en stock sont déduits.')
  el(root,'small','Prix mini · premier prix   /   Intermédiaire · marque du distributeur   /   Qualité · bio ou label selon disponibilité. Changer la gamme globale réinitialise les choix individuels.')
  const drive=el(root,'article',null,'picked')
  el(drive,'h2','Préparer mes Drives')
- const ready=!!document.documentElement.dataset.maisonDrive
- const send=items.filter(a=>!a.skip&&!a.done).map(({name,q,k,count,tier})=>({name,q,unit:unit(k),tier,count}))
+ const ready=document.documentElement.dataset.maisonDrive==='2'
+ const send=items.filter(a=>!a.skip&&!a.done).map(({name,q,k,count,tier})=>({k,name,q,unit:unit(k),tier,count}))
  if(!ready){
  el(drive,'p','Sur Chrome pour ordinateur, décompresse le ZIP puis ouvre chrome://extensions. Active le mode développeur, charge le dossier non empaqueté et recharge Maison.')
- const dl=el(drive,'a','Télécharger Maison Drive · version bêta');dl.href='./Maison-Drive.zip';dl.download='Maison-Drive.zip'
+ const dl=el(drive,'a','Télécharger Maison Drive 1.1.0');dl.href='./Maison-Drive.zip?v=1.1.0';dl.download='Maison-Drive.zip'
  }else if(send.length){
- el(drive,'p','Les produits cochés ou en stock sont exclus. Vérifie les références et les quantités avant les ajouts. La comparaison porte sur les résultats lisibles de chaque Drive.')
+ el(drive,'p','Recherche les articles restants, puis enregistre ta sélection ici. Aucun ajout automatique.')
  const actions=line(drive)
  ;[...shops,'Optimiser sur les deux Drives'].forEach((label,mode)=>{
- const b=btn(actions,label,()=>{},mode===2)
- b.dataset.course=JSON.stringify({mode,shops,items:send,discount:!!p.discount})
+ const token=crypto.randomUUID()
+ const b=btn(actions,label,()=>{pending={token,version:row.version}},mode===2)
+ b.dataset.course=JSON.stringify({mode,token,shops,items:send,discount:!!p.discount})
  })
  }else el(drive,'p','Tous les ingrédients sont cochés ou déjà en stock.')
  const links=line(root)
  shops.forEach((s,i)=>{const a=el(links,'a',s);a.href=['https://www.auchan.fr/magasins/drive/auchan-drive-villebon/s-977','https://www.carrefour.fr/magasin/massy'][i];a.target='_blank';a.rel='noopener noreferrer'})
- for(const {k,name,shop,tier,count,size,cost,q,skip,done} of items.sort((a,b)=>a.shop-b.shop)){
+ const panel=el(root,'article',null,'picked');panel.id='driveList'
+ const active=items.filter(i=>!i.skip),doneCount=active.filter(i=>i.done).length
+ el(panel,'h2','Ma liste de courses')
+ el(panel,'strong',doneCount+' / '+active.length+' ajoutés au panier · '+(active.length-doneCount)+' à faire')
+ const bar=el(panel,'progress');bar.max=active.length||1;bar.value=doneCount;bar.style.width='100%'
+ el(panel,'small','Ouvre la fiche, ajoute le produit sur le Drive puis reviens cocher « Ajouté au panier ». Les coches sont partagées. Décocher ne retire rien du Drive.')
+ const group=i=>i.skip?2:i.done?1:0
+ for(const {k,name,shop,tier,count,size,cost,q,skip,done} of items.sort((a,b)=>group(a)-group(b)||(ref(a)?.s??a.shop)-(ref(b)?.s??b.shop))){
+ const r=ref({k,q})
  const box=el(root,'article',null,skip||done?'dim':'')
  const l=line(box),set=(key,v)=>load(a=>{a[key]??={};a[key][k]=v})
- check(l,name,done,v=>set('done',v))
- el(l,'span',q+unit(k)+' nécessaires · '+count+' × '+size+unit(k))
- el(l,'strong',skip?'En stock':shops[shop]+' · '+money(count*cost[shop]))
+ el(l,'strong',name+' · '+q+unit(k))
+ if(!skip){
+ if(r){
+ const a=el(box,'a',r.title+' ↗');a.href=driveURL(r);a.target='_blank';a.rel='noopener noreferrer'
+ el(box,'span',shops[r.s]+' · '+r.qty+' × '+money(r.price/100)+' · '+money(r.qty*r.price/100)+' au relevé')
+ }else{
+ const searches=line(box)
+ shops.forEach((v,i)=>{const a=el(searches,'a','Chercher chez '+v+' ↗');a.href=(i?'https://www.carrefour.fr/s?q=':'https://www.auchan.fr/recherche?text=')+encodeURIComponent(name);a.target='_blank';a.rel='noopener noreferrer'})
+ el(box,'small','Estimation · '+count+' × '+size+unit(k)+' · '+money(count*cost[shop]))
+ }
+ check(box,done?'Ajouté au panier ✓':'Ajouté au panier',done,v=>set('done',v))
+ }
  const sub=line(box)
- check(sub,'Déjà en stock',skip,v=>set('stock',v))
+ if(!done)check(sub,'Déjà en stock',skip,v=>set('stock',v))
  select(sub,tiers,tier,v=>set('tiers',v),'Gamme pour '+name)
  const d=el(box,'details');d.id='item'+k;el(d,'summary','Chercher et ajuster les prix')
  shops.forEach((s,i)=>{
@@ -132,7 +176,7 @@ export function meals(root,getDb){
  btn(r,'Valider',()=>{if(input.reportValidity())load(a=>{a.prices??={};if(input.value)a.prices[key]=+input.value;else delete a.prices[key]})})
  })
  }
- btn(root,'Terminer les courses',()=>{if(confirm('Vider les repas et les coches pour vous deux ? Les prix saisis seront conservés.'))load(a=>{a.plan={};a.done={};a.stock={}})})
+ btn(root,'Terminer les courses',()=>{if(confirm('Vider les repas et les coches pour vous deux ? Les prix saisis seront conservés.'))load(a=>{a.plan={};a.done={};a.stock={};a.refs={}})})
  }
- return id=>{if(id===user)return;user=id;token++;busy=false;root.inert=false;row=null;tab=filter=0;root.replaceChildren();if(id){el(root,'p','Chargement du panier partagé…');load()}}
+ return id=>{if(id===user)return;pending=null;user=id;token++;busy=false;root.inert=false;row=null;tab=filter=0;root.replaceChildren();if(id){el(root,'p','Chargement du panier partagé…');load()}}
 }
