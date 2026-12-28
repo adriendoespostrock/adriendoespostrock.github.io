@@ -30,3 +30,6 @@
 #financePanel .finTabs button{padding:5px;font-size:14px}
 .finLine{font-size:14px}
 }
+#financePanel .finEdit{display:block;width:100%;max-width:320px;min-width:0;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#f6f7f2;color:var(--ink);font:inherit;font-size:14px}
+.finResults .finLine>div{flex:1}
+.finTabs:empty{display:none}
