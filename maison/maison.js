@@ -19,7 +19,7 @@ import {createEnergy} from './energie.js?v=1';
 const energy=createEnergy($('electricite'),body=>db.functions.invoke('maison-energie',{body}));
 import {meals} from './repas.js?v=liste1';
 const kitchen=meals($('repas'),()=>db);
-import {bankScreen} from './banque.js?v=6';
+import {bankScreen} from './banque.js?v=7';
 const bank=bankScreen($('financePanel'),body=>db.functions.invoke('maison-banque-callback',{body}));
 function route() {
   const finance=!!current && ['#finances','#banque-retour','#banque-erreur'].includes(location.hash);

@@ -39,7 +39,7 @@ export function bankScreen(root,invoke){
  async function run(action,choice,remember=false){
  const n=++seq
  clear()
- put('p',action==='dashboard'?'Analyse des opérations sur 90 jours…':'Vérification de la connexion…').role='status'
+ put('p',action==='resume'?'Ouverture du compte mémorisé…':action==='dashboard'?'Analyse des opérations sur 90 jours…':'Vérification de la connexion…').role='status'
  try{
  if(action==='start')sessionStorage.setItem(key,crypto.randomUUID())
  const nonce=sessionStorage.getItem(key)
@@ -51,17 +51,18 @@ export function bankScreen(root,invoke){
  if(d.error)throw Error(d.error)
  clear()
  if(d.restricted){put('p','Cet espace est réservé au membre du foyer qui a configuré la connexion.');return}
+ if(action==='start'&&d.alreadyLinked)return run('resume')
  if(action==='status'&&d.until&&Date.parse(d.until)>Date.now())return run('resume')
  if((action==='resume'||action==='dashboard'||action==='status')&&d.until){
  sessionStorage.removeItem(key)
  if(d.rows)dashboard(root,d)
  else put('p','Connexion expirée ou indisponible. Déconnecte le compte pour renouveler l’autorisation.')
  put('small','Connexion mémorisée au plus tard jusqu’au '+new Date(d.until).toLocaleDateString('fr-FR')+'.')
- button('Actualiser',()=>run('status'))
+ button('Actualiser',()=>run('resume'))
  button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ? La prochaine consultation demandera une validation bancaire.'))return run('disconnect')},false)
  return
  }
- if(action==='resume')return run('status')
+ if(action==='resume')action='status'
  if(action==='status'){
  put('h2','Analyser les 90 derniers jours')
  put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant les derniers caractères indiqués sur ton RIB.')
@@ -117,8 +118,8 @@ export function bankScreen(root,invoke){
  if(user===owner&&hash===active)return
  owner=user;active=hash;seq++;root.replaceChildren()
  if(!user)return
- const action=hash==='#banque-retour'?'exchange':hash==='#banque-erreur'?'error':'status'
- if(action!=='status'){history.replaceState(null,'','#finances');active='#finances'}
+ const action=hash==='#banque-retour'?'exchange':hash==='#banque-erreur'?'error':'resume'
+ if(action!=='resume'){history.replaceState(null,'','#finances');active='#finances'}
  run(action)
  }
 }
