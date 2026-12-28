@@ -1,4 +1,5 @@
 const food={
+ nou:['Nouilles de blé',250,1.1,1.8,2.9],boeuf:['Bœuf haché 5 % MG',250,3.8,4.9,6.5],soja:['Sauce soja réduite en sel',150,1.9,2.9,4.2],
  riz:['Riz complet',500,1.3,2,3.4],lent:['Lentilles vertes',500,1.5,2.4,3.6],pois:['Pois chiches égouttés',240,.8,1.15,1.8],rouge:['Haricots rouges égouttés',250,.85,1.3,2],
  tom:['Tomates concassées',400,.8,1.2,2],car:['Carottes',1000,1.2,1.9,3],oig:['Oignons',500,1,1.5,2.2],bro:['Brocolis surgelés',1000,2.2,3.3,5],ep:['Épinards surgelés',1000,1.9,3,4.8],
  oeuf:['Œufs',6,1.6,2.3,3.3],pou:['Filets de poulet',400,4,5.9,8.5],pat:['Pommes de terre',1000,1.6,2.4,3.6],ya:['Yaourt nature',500,1,1.6,2.5],feta:['Feta',150,1.9,2.6,3.9],sem:['Semoule complète',500,1.35,2.1,3],pen:['Penne complètes',500,1.1,1.9,3],cit:['Citron',1,.4,.65,1],huile:['Huile d’olive',750,6,8.5,13],cur:['Curry',40,1,1.8,3],cum:['Cumin',40,1,1.8,3],truite:['Filets de truite',250,4.9,6.5,9]
@@ -13,9 +14,10 @@ const recipes=[
  ['Œufs à la tomate et aux pois chiches',25,{oeuf:4,tom:400,pois:240,oig:80,cum:3,huile:10},'Fais suer l’oignon dans l’huile. Ajoute le cumin, les pois chiches et la tomate. Réduis 10 min. Forme quatre creux, casse les œufs dedans et couvre jusqu’à cuisson.'],
  ['Parmentier de lentilles',50,{pat:450,lent:120,car:200,oig:80,tom:200,huile:15},'Cuis les lentilles et les pommes de terre séparément. Fais revenir oignon et carotte râpée dans la moitié de l’huile. Ajoute tomates et lentilles égouttées. Recouvre de pommes de terre écrasées avec le reste d’huile et gratine 12 min à 210 °C.'],
  ['Truite rôtie et pommes vapeur',30,{truite:250,pat:400,bro:350,cit:1,ya:100},'Fais cuire les pommes de terre à la vapeur et ajoute le brocoli pour les 8 dernières minutes. Enfourne la truite à 180 °C environ 15 min selon l’épaisseur, jusqu’à cuisson à cœur. Sers avec le yaourt citronné.'],
- ['Semoule aux légumes rôtis',35,{sem:130,pois:240,car:300,oig:100,huile:15,cum:3,cit:1},'Rôtis les carottes et les oignons avec l’huile et le cumin 25 min à 200 °C. Ajoute les pois chiches à mi-cuisson. Fais gonfler la semoule, mélange et arrose de citron.']
+ ['Semoule aux légumes rôtis',35,{sem:130,pois:240,car:300,oig:100,huile:15,cum:3,cit:1},'Rôtis les carottes et les oignons avec l’huile et le cumin 25 min à 200 °C. Ajoute les pois chiches à mi-cuisson. Fais gonfler la semoule, mélange et arrose de citron.'],
+ ['Nouilles sautées au bœuf haché et aux légumes',25,{nou:150,boeuf:250,car:150,bro:200,oig:80,huile:10,soja:20},'Émince l’oignon et taille les carottes en fins bâtonnets. Fais cuire les brocolis selon les indications du sachet et égoutte-les. Prépare les nouilles en gardant un peu d’eau de cuisson. Dans une grande poêle, fais revenir l’oignon et les carottes 5 min dans l’huile. Ajoute le bœuf, émiette-le et fais-le cuire à cœur. Ajoute les brocolis, les nouilles, la sauce soja et un peu d’eau de cuisson. Fais sauter 2 min en mélangeant.']
 ]
-const tiers=['Prix mini','Intermédiaire','Qualité'],unit=k=>['oeuf','cit'].includes(k)?' pièce(s)':k==='huile'?' ml':' g'
+const tiers=['Prix mini','Intermédiaire','Qualité'],unit=k=>['oeuf','cit'].includes(k)?' pièce(s)':['huile','soja'].includes(k)?' ml':' g'
 const money=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})
 export function basket(p){
  const needs={}
@@ -65,13 +67,13 @@ export function meals(root,getDb){
  el(nav,'strong',Object.values(plan).reduce((a,n)=>a+n,0)+' portions · ≈ '+net()+(p.discount?' après remise':''))
  if(!tab){
  const filters=line(root)
- ;['Tout','Végétarien','Volaille','Poisson','30 min ou moins','Mes repas'].forEach((v,i)=>btn(filters,v,()=>{filter=i;render()},filter===i))
+ ;['Tout','Végétarien','Volaille','Bœuf','Poisson','30 min ou moins','Mes repas'].forEach((v,i)=>btn(filters,v,()=>{filter=i;render()},filter===i))
  const grid=el(root,'div',null,'mgrid')
  recipes.forEach(([title,min,ing,steps],i)=>{
  const n=plan[i]||0
- if(![true,!ing.pou&&!ing.truite,ing.pou,ing.truite,min<=30,n][filter])return
+ if(![true,!ing.pou&&!ing.truite&&!ing.boeuf,ing.pou,ing.boeuf,ing.truite,min<=30,n][filter])return
  const box=el(grid,'article',null,n?'picked':'')
- el(box,'small',min+' min  ·  '+(ing.pou?'Volaille':ing.truite?'Poisson':'Végétarien'))
+ el(box,'small',min+' min  ·  '+(ing.boeuf?'Bœuf':ing.pou?'Volaille':ing.truite?'Poisson':'Végétarien'))
  el(box,'h2',title)
  const d=el(box,'details');d.id='recipe'+i;el(d,'summary','Préparation pour '+(n||2)+' personnes')
  const list=el(d,'ul');for(const [k,v] of Object.entries(ing))el(list,'li',food[k][0]+' · '+v*(n||2)/2+unit(k))
