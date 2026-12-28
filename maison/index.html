@@ -13,9 +13,9 @@
   <link rel="icon" href="icone.svg">
   <link rel="apple-touch-icon" href="icone.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="maison.css">
+  <link rel="stylesheet" href="maison.css?v=agenda2">
   <link rel="stylesheet" href="candidatures.css">
-  <script type="module" src="maison.js?v=candidatures1"></script>
+  <script type="module" src="maison.js?v=agenda2"></script>
 </head>
 <body>
   <header>
@@ -58,18 +58,19 @@
               <option value="MONTH">Mois</option>
             </select>
           </div>
-          <div id="filters" role="group" aria-label="Agendas affichés"></div>
-          <div id="viewer"></div>
-          <div class="foot">
-            <a id="open" target="_blank" rel="noopener noreferrer">Ouvrir chez Google ↗</a>
-            <button id="refresh" aria-label="Actualiser l’agenda"><svg viewBox="0 0 24 24"><path d="M21 5v6h-6M3 19v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 3M3 13l1 3a8.5 8.5 0 0 0 16-1"/></svg></button>
+          <div class="agendaActions">
+            <a id="openBoth" hidden target="_blank" rel="noopener noreferrer" title="Afficher les deux agendas dans un nouvel onglet">Ouvrir les deux agendas ↗</a>
+            <a id="open" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer" title="Accéder à Google Agenda dans un nouvel onglet">Google Agenda ↗</a>
+            <button id="refresh" aria-label="Actualiser l’agenda" title="Actualiser l’agenda"><svg viewBox="0 0 24 24"><path d="M21 5v6h-6M3 19v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 3M3 13l1 3a8.5 8.5 0 0 0 16-1"/></svg></button>
           </div>
           <details>
-            <summary>Un agenda ne s’affiche pas ?</summary>
-            <p>Ouvre la vue chez Google et connecte-toi au compte qui a accès aux deux agendas. Si ton navigateur bloque la vue intégrée, garde cet onglet ouvert pour consulter les événements.</p>
-            <p>Pour voir les détails de l’autre agenda, son propriétaire doit le partager avec ton compte Google. La connexion à Maison ne modifie pas ces droits.</p>
-            <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Accéder à Google Agenda ↗</a>
+            <summary>Cadre vide ou connexion demandée ?</summary>
+            <p>Ouvre Google Agenda dans un nouvel onglet et vérifie que le compte connecté a accès aux deux agendas. Reviens ici et clique sur Actualiser.</p>
+            <p>Si le cadre reste vide, utilise « Ouvrir les deux agendas ». Cet onglet affiche les deux agendas ensemble, quel que soit le filtre choisi ici.</p>
+            <button id="useDefault" type="button" aria-pressed="false" hidden>Essayer le compte Google par défaut</button>
           </details>
+          <div id="filters" role="group" aria-label="Agendas affichés"></div>
+          <div id="viewer"></div>
         </section>
         <section class="panel" id="dog">
           <div class="heading">

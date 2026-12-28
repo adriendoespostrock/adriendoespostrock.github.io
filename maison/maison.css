@@ -50,8 +50,12 @@ input{display:block;font:inherit;width:100%;padding:12px 14px;color:var(--ink);b
 #viewer{overflow:auto;background:white;border-radius:14px;border:1px solid var(--line)}
 iframe{display:block;width:100%;height:clamp(510px,60vh,730px);border:0}
 #viewer p{padding:18px}
-.foot{margin-top:12px}
-#refresh{padding:10px}
+.agendaActions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:18px 0 10px}
+.agendaActions a{display:inline-flex;align-items:center;min-height:42px}
+#openBoth{background:var(--pine);color:#fff;text-decoration:none;padding:10px 16px;border-radius:22px}
+#openBoth:hover{background:#103e34}
+#agenda details[open]{background:#f1f5ed;padding:14px;border-radius:14px}
+#refresh{margin-left:auto;padding:10px}
 details{margin-top:8px;font-size:14px}
 details p{margin:10px 0}
 summary{font-weight:500}
@@ -108,3 +112,8 @@ summary{font-weight:500}
  #viewer{margin-inline:-9px}
 }
 @media(max-width:375px){.welcome{padding:22px 18px}#filters{gap:4px}#filters button{padding-inline:7px}.banner .garden{left:61%}#today{font-size:12px}}
+@media(max-width:540px),(min-width:761px) and (max-width:915px){
+ .agendaActions{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:14px 0 4px}
+ #openBoth{grid-column:1/-1;justify-content:center}
+ #agenda summary{font-size:13px}
+}

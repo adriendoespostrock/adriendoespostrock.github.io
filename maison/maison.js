@@ -10,6 +10,17 @@ const el = (tag, text, cls) => {
 };
 let db, current = null, version = 0, calendars = [], selection = 'all';
 let tracker;
+const googleAgenda = 'https://calendar.google.com/calendar/';
+let useDefaultAccount = false;
+let reloadAfterGoogle = false;
+function resetAgendaLinks() {
+  $('open').href = googleAgenda;
+  $('openBoth').hidden = true;
+  $('openBoth').removeAttribute('href');
+  $('useDefault').hidden = true;
+  useDefaultAccount = false;
+  reloadAfterGoogle = false;
+}
 function route() {
   const jobs = !!current && location.hash === '#candidatures';
   $('sections').hidden = !current;
@@ -40,7 +51,7 @@ function clearHome() {
   $('portrait').hidden = true;
   $('portrait').removeAttribute('src');
   $('mode').value = 'AGENDA';
-  $('open').removeAttribute('href');
+  resetAgendaLinks();
   $('agenda').querySelector('details').open = false;
   for (const id of ['viewer','filters','meds','greeting','today']) $(id).replaceChildren();
 }
@@ -56,25 +67,38 @@ function lock(message = '', signedIn = false) {
   $('retry').hidden = !signedIn;
 }
 
-function renderAgenda() {
-  if (!current || !calendars.length) return;
-  const url = new URL('https://calendar.google.com/calendar/embed');
+function agendaUrl(filter, account) {
+  const url = new URL('embed',googleAgenda);
   const params = new URLSearchParams({
     mode:$('mode').value, hl:'fr', ctz:'Europe/Paris', wkst:'2', showTitle:'0',
     showCalendars:'0', showTabs:'0', showPrint:'0', showTz:'0', showNav:'1', showDate:'1'
   });
+  if (account) params.set('authuser',account);
   calendars.forEach(({calendar_id,member_id},index) => {
-    if (selection !== 'all' && member_id !== selection) return;
+    if (filter !== 'all' && member_id !== filter) return;
     params.append('src',calendar_id);
     params.append('color',index === 0 ? '#4285DE' : '#E78439');
   });
   url.search = params.toString();
+  return url.href;
+}
+function renderAgenda() {
+  if (!current || !calendars.length) return;
+  // The account opening the view stays the same when switching calendars.
+  const account = useDefaultAccount ? null : calendars.find(c => c.member_id === current.id)?.calendar_id;
+  const direct = new URL(googleAgenda);
+  if (account) direct.searchParams.set('authuser',account);
+  $('open').href = direct.href;
+  $('openBoth').href = agendaUrl('all',account);
+  $('openBoth').hidden = false;
+  $('useDefault').hidden = false;
+  $('useDefault').setAttribute('aria-pressed',String(useDefaultAccount));
+  $('useDefault').textContent = useDefaultAccount ? 'Revenir au compte associé à Maison' : 'Essayer le compte Google par défaut';
   const frame = el('iframe');
   frame.title = 'Google Agenda du foyer';
   frame.referrerPolicy = 'no-referrer';
-  frame.src = url.href;
+  frame.src = agendaUrl(selection,account);
   $('viewer').replaceChildren(frame);
-  $('open').href = url.href;
   for (const button of $('filters').children) {
     button.setAttribute('aria-pressed',String(button.value === selection));
   }
@@ -99,7 +123,7 @@ async function loadCalendars(members, token) {
     calendars = [];
     $('filters').replaceChildren();
     $('viewer').replaceChildren(el('p','Agendas indisponibles. Utilise le bouton d’actualisation pour réessayer.'));
-    $('open').href = 'https://calendar.google.com/calendar/';
+    resetAgendaLinks();
   }
 }
 
@@ -163,6 +187,13 @@ async function enter(user, force = false) {
   }
 }
 $('mode').onchange = renderAgenda;
+$('useDefault').onclick = () => {
+  useDefaultAccount = !useDefaultAccount;
+  renderAgenda();
+};
+for (const id of ['open','openBoth']) {
+  $(id).addEventListener('click',() => {reloadAfterGoogle = true;});
+}
 $('refresh').onclick = () => {if (current) loadCalendars(current.members,version)};
 $('retry').onclick = () => location.reload();
 $('login').onsubmit = async event => {
@@ -225,7 +256,11 @@ async function init() {
   }
 }
 document.addEventListener('visibilitychange',() => {
-  if (!document.hidden && (current || !$('logout').hidden)) restore();
+  if (!document.hidden && (current || !$('logout').hidden)) {
+    const refresh = reloadAfterGoogle;
+    reloadAfterGoogle = false;
+    restore(refresh);
+  }
 });
 window.addEventListener('pagehide',() => { ++version; clearHome(); });
 window.addEventListener('pageshow',e => { if(e.persisted) restore(true); });
