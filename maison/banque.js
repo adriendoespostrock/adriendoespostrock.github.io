@@ -1,5 +1,13 @@
+function validBankLink(value){
+ try{
+ const u=new URL(value)
+ return ['https://auth.enablebanking.com','https://tilisy.enablebanking.com'].includes(u.origin)&&!u.username&&!u.password&&u.pathname==='/ais/start'&&!!u.searchParams.get('sessionid')
+ }catch{return false}
+}
 const key='maison-test-banque'
 const messages={
+ authlink:'Le lien d’autorisation reçu ne correspond pas aux adresses attendues. La redirection est bloquée.',
+ session:'La session ne correspond pas à la banque attendue ou son identifiant est invalide.',
  expired:'La demande a expiré ou a déjà été utilisée. Recommence dans ce même onglet.',
  multiple:'Le service n’a pas renvoyé un compte unique. Sélectionne uniquement le compte joint.',
  invalid:'Impossible de vérifier le compte et son IBAN. Le test a été interrompu.',
@@ -45,7 +53,7 @@ export function bankScreen(root,invoke){
  button('Autoriser la consultation',()=>run('start'))
  }else if(action==='start'){
  const url=new URL(d.url)
- if(url.origin!=='https://auth.enablebanking.com'||!url.pathname.startsWith('/ais/'))throw Error()
+ if(!validBankLink(url.href))throw Error('authlink')
  put('p','Redirection vers Enable Banking…')
  location.assign(url.href)
  }else if(action==='exchange'){
