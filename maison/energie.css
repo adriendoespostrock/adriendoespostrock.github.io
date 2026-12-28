@@ -1,0 +1,17 @@
+#electricite,#electricite .panel,#electricite details[open]{display:grid;gap:18px;min-width:0}
+#electricite{margin:28px auto;max-width:980px}
+#electricite .panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,4vw,36px)}
+#electricite .eLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#electricite h1,#electricite input[type=date]{margin-right:auto}
+#electricite input[type=date]{margin-left:auto;margin-right:0;width:auto}
+#electricite button,#electricite input{max-width:100%;border:1px solid #ccd6cf;background:white;color:var(--ink);border-radius:22px;padding:11px 16px;font:inherit;width:fit-content}
+#electricite button[aria-pressed=true],#electricite .solid{background:#154f40;color:white}
+#electricite .eGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#electricite .eGrid div{background:#154f40;color:white;padding:22px;border-radius:20px}
+#electricite .eGrid strong{display:block;font:normal clamp(24px,3vw,40px) Georgia;margin-top:8px}
+#electricite canvas{width:100%;height:auto}
+#electricite summary{cursor:pointer;font-weight:600}
+#electricite table{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#electricite td{border-bottom:1px solid var(--line);padding:6px 0}
+@media(max-width:900px){#sections a{padding:9px 5px;font-size:14px}}
+@media(max-width:630px){#electricite .eGrid{grid-template-columns:1fr}#electricite .eGrid div{display:flex;justify-content:space-between;align-items:center;padding:15px}#electricite .eGrid strong{margin:0}#electricite input[type=date]{margin:0}#electricite .panel{overflow:auto}#electricite canvas{min-width:530px}}
