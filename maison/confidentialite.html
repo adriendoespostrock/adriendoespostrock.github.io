@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src 'self'; style-src 'self'; form-action 'none'">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Politique de confidentialité · Maison</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="canonical" href="https://adriendoespostrock.github.io/maison/confidentialite.html">
+  <link rel="stylesheet" href="maison.css?v=agenda3">
+  <link rel="stylesheet" href="informations.css?v=1">
+</head>
+<body class="aboutMaison">
+  <header>
+    <a class="brand" href="presentation.html"><img src="icone.svg" width="39" height="39" alt="">Maison</a>
+    <a class="privateAccess" href="./">Espace privé <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <article>
+      <div class="aboutIntro">
+        <div>
+          <p class="aboutDate">Mise à jour le <time datetime="2026-12-28">28 décembre 2026</time></p>
+          <h1>Politique de confidentialité<span>.</span></h1>
+          <p>Maison utilise Google Agenda pour présenter les rendez-vous du foyer aux membres autorisés. La connexion à Google est facultative.</p>
+        </div>
+        
+      </div>
+      <div class="aboutBody">
+        <h2>Données lues auprès de Google</h2>
+        <p>À la connexion, Maison vérifie que l’adresse e-mail confirmée par Google correspond à celle du profil Maison. L’autorisation de lecture des événements couvre les agendas accessibles au compte Google. Maison interroge uniquement les deux agendas du foyer pour la période consultée.</p>
+        <p>Maison demande à Google le titre, le lieu, les dates et heures de début et de fin, ainsi que l’état des événements et le niveau d’accès au calendrier. Ces informations servent à afficher les rendez-vous et à écarter les événements annulés. Maison ne demande ni le contenu des descriptions ni la liste des invités.</p>
+        <h2>Visibilité et traitement</h2>
+        <p>Chaque membre utilise sa propre autorisation. Relier son compte à Maison ne modifie aucun partage dans Google Agenda. Le service de Maison hébergé par Supabase interroge Google puis transmet les résultats au navigateur du membre connecté. Les pages du site sont hébergées par GitHub Pages.</p>
+        <p>Maison ne vend pas les données Google et ne les utilise ni pour la publicité ni pour entraîner des modèles d’intelligence artificielle. Leur utilisation et leur transfert sont limités aux fonctions décrites ici, conformément aux exigences d’utilisation limitée du <a href="https://developers.google.com/terms/api-services-user-data-policy">règlement des services d’API Google</a>.</p>
+        <h2>Conservation et sécurité</h2>
+        <p>Les événements sont traités en mémoire. Maison ne les enregistre pas dans sa base de données. Le serveur conserve l’adresse du compte associé et le jeton de renouvellement dans le coffre chiffré de Supabase jusqu’à la dissociation. Les échanges se font en HTTPS.</p>
+        <p>Le navigateur conserve la session Maison sur l’appareil pour permettre la reconnexion. L’onglet garde temporairement une référence pour vérifier le retour de Google. Les services techniques peuvent conserver des journaux de connexion et de fonctionnement.</p>
+        <h2>Retirer l’accès</h2>
+        <p>Dans le panneau Agenda, choisissez <strong>Dissocier mon compte</strong> puis confirmez. Maison supprime le lien et le jeton enregistrés pour votre profil et demande à Google de révoquer l’autorisation. Vos événements restent dans Google Agenda. Vous pouvez également retirer l’accès depuis les <a href="https://myaccount.google.com/connections">connexions de votre compte Google</a>.</p>
+        <h2>Autres données et contact</h2>
+        <p>Les informations du profil, le carnet partagé de l’animal et les candidatures personnelles sont conservés dans Supabase indépendamment de Google Agenda. Archiver une candidature ne l’efface pas. Pour consulter, corriger ou supprimer vos données, contactez la personne qui vous a donné accès à Maison ou utilisez l’adresse d’assistance affichée lors de l’autorisation Google.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="aboutLinks" aria-label="Informations sur Maison">
+    <a href="https://adriendoespostrock.github.io/maison/presentation.html">Présentation</a>
+    <a href="https://adriendoespostrock.github.io/maison/confidentialite.html" aria-current="page">Politique de confidentialité</a>
+    <a href="https://adriendoespostrock.github.io/maison/conditions.html">Conditions d’utilisation</a>
+  </footer>
+</body>
+</html>
