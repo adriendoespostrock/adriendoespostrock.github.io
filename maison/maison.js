@@ -19,7 +19,12 @@ import {createEnergy} from './energie.js?v=1';
 const energy=createEnergy($('electricite'),body=>db.functions.invoke('maison-energie',{body}));
 import {meals} from './repas.js?v=liste1';
 const kitchen=meals($('repas'),()=>db);
+import {bankScreen} from './banque.js?v=1';
+const bank=bankScreen($('financePanel'),body=>db.functions.invoke('maison-banque-callback',{body}));
 function route() {
+  const finance=!!current && ['#finances','#banque-retour','#banque-erreur'].includes(location.hash);
+  $('financePanel').hidden=!finance;
+  bank(finance?current.id:null,finance?location.hash:null);
   const meal=!!current && location.hash==='#repas';
   $('repas').hidden=!meal;
   kitchen(meal?current.id:null);
@@ -28,11 +33,11 @@ function route() {
   energy(power?current.id:null);
   const jobs = !!current && location.hash === '#candidatures';
   $('sections').hidden = !current;
-  $('home').hidden = !current || jobs || power || meal;
+  $('home').hidden = !current || jobs || power || meal || finance;
   $('jobs').hidden = !jobs;
-  document.title = meal ? "Repas & courses · Maison" : power ? "Électricité · Maison" : jobs ? 'Candidatures · Maison' : 'Maison';
+  document.title = finance ? "Finances · Maison" : meal ? "Repas & courses · Maison" : power ? "Électricité · Maison" : jobs ? 'Candidatures · Maison' : 'Maison';
   for (const link of $('sections').children) {
-    if (link.hash === (meal?'#repas':jobs?'#candidatures':power?'#electricite':'#accueil')) link.setAttribute('aria-current','page');
+    if (link.hash === (finance?'#finances':meal?'#repas':jobs?'#candidatures':power?'#electricite':'#accueil')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   if (!jobs) { tracker?.clear(); return; }
