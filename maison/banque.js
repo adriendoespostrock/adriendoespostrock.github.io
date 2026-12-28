@@ -89,6 +89,43 @@ export function bankScreen(root,invoke){
  if(action==='status'&&d.until&&Date.parse(d.until)>Date.now())return run('resume')
  if((action==='resume'||action==='dashboard'||action==='status')&&d.until){
  sessionStorage.removeItem(key)
+ if(d.rows&&d.saved&&d.oldest){
+ const status=put('small','Vérification de l’historique sur 24 mois…')
+ status.setAttribute('role','status')
+ const open=button('Voir les 24 derniers mois',async()=>{
+ const revision=++seq
+ clear()
+ button('Retour au tableau de bord',()=>run('resume'),false)
+ const msg=put('p','Lecture de l’historique…')
+ try{
+ const {data}=await invoke({action:'range'})
+ if(revision!==seq)return
+ if(!data?.rows)throw Error()
+ if(!data.rows.length){msg.textContent='Aucune opération enregistrée sur cette période.';return}
+ msg.textContent='Sur 24 mois · Première opération enregistrée le '+data.rows.at(-1).date.split('-').reverse().join('/')+'. Les mois sans données peuvent être incomplets.'
+ dashboard(root,{...data,saved:true,long:true,monthDays:1+(Date.parse(data.today)-Date.parse(data.floor))/86400000},invoke)
+ }catch{if(revision===seq)msg.textContent='Historique indisponible.'}
+ },false)
+ async function complete(){
+ open.disabled=true
+ let excluded=0
+ try{
+ for(let i=0;i<9&&n===seq;i++){
+ const {data}=await invoke({action:'backfill'})
+ if(n!==seq)return
+ if(!data?.ok)throw Error()
+ excluded+=data.skipped||0
+ if(data.done){
+ status.textContent='Période demandée · 24 mois. Les résultats dépendent de la banque.'+(excluded?' '+excluded+' ligne(s) exclue(s).':'')
+ return
+ }
+ status.textContent='Import en cours · période vérifiée jusqu’au '+data.from.split('-').reverse().join('/')+'.'
+ }
+ }catch{if(n===seq)status.textContent='Historique partiel. Maison reprendra à la prochaine ouverture des finances.'}
+ finally{open.disabled=false}
+ }
+ complete()
+ }
  if(d.rows)dashboard(root,d,invoke)
  else put('p','Connexion expirée ou indisponible. Déconnecte le compte pour renouveler l’autorisation.')
  put('small','Connexion mémorisée au plus tard jusqu’au '+new Date(d.until).toLocaleDateString('fr-FR')+'.')
@@ -101,7 +138,7 @@ export function bankScreen(root,invoke){
  if(action==='status'){
  put('h2','Analyser les 90 derniers jours')
  put('p','Autorise la consultation chez BoursoBank. Si la banque propose une sélection, limite-la au compte joint. Au retour, choisis le compte dans Maison en vérifiant les derniers caractères indiqués sur ton RIB.')
- put('p','Solde, entrées et sorties, catégories et prélèvements possibles. La connexion mémorisée enregistre tes opérations et tes catégories dans ton historique privé. La consultation ponctuelle reste sans historique. Aucun paiement ni suivi automatique ne sera lancé.')
+ put('p','Solde, entrées et sorties, catégories et prélèvements possibles. La connexion mémorisée demande jusqu’à deux ans de données et enregistre tes opérations et tes catégories dans ton historique privé. La consultation ponctuelle reste sans historique. Aucun paiement ni suivi automatique ne sera lancé.')
  put('p','En mémorisant la connexion, tu permets à ton profil Maison de relire le compte choisi à chaque ouverture des finances, pendant 180 jours maximum. La référence est chiffrée dans Supabase et tu peux la supprimer à tout moment.')
  button('Connecter et mémoriser',()=>run('start',null,true))
  button('Consulter une seule fois',()=>run('start'),false)
@@ -181,14 +218,14 @@ function dashboard(root,d,invoke){
  const day=n=>new Date(Date.parse(d.today)-86400000*n).toISOString().slice(0,10)
  const fmt=s=>s.split('-').reverse().join('/')
  const auto=t=>t.cents>=0?'Entrées':rules.find(r=>r[1].test(norm(t.label)))?.[0]||'Autres'
- const rows=d.rows.map(t=>({...t,cat:t.manual||auto(t)})).sort((a,b)=>b.date.localeCompare(a.date))
+ const rows=d.rows.map(t=>({...t,cat:t.manual||t.suggestion||auto(t)})).sort((a,b)=>b.date.localeCompare(a.date))
  if(!d.monthDays){
  const hero=add(box,'finHero')
  make(hero,'span',d.type==='CLAV'?'Solde disponible':'Solde comptabilisé')
  make(hero,'strong',d.balance==null?'Indisponible':euro(Math.round(d.balance*100)))
  make(hero,'span','Consultation du '+fmt(d.today)+' · BoursoBank')
  }
- if(d.saved)make(box,'small',d.unavailable?'Banque indisponible · Historique enregistré uniquement.':'Historique privé · Modifie la catégorie sous chaque dépense. Les changements sont enregistrés automatiquement.')
+ if(d.saved)make(box,'small',d.unavailable?'Banque indisponible · Historique enregistré uniquement.':'Une catégorie choisie s’applique aux dépenses de même libellé de ce compte, sauf celles déjà classées manuellement.')
  else if(d.until)make(box,'p','Enregistrement indisponible. Les opérations affichées ne sont pas modifiables.','finWarn')
  if(d.unavailable&&!rows.length){make(box,'p','Opérations indisponibles. Aucun total calculé.','finWarn');return}
  if(d.partial||d.skipped)make(box,'p','Données partielles. Les totaux portent uniquement sur les lignes reçues et exploitables. '+(d.skipped?d.skipped+' ligne(s) exclue(s).':''),'finWarn')
@@ -236,7 +273,7 @@ function dashboard(root,d,invoke){
  const bins=days===7?7:6,step=days/bins
  const series=Array.from({length:bins},(_,i)=>{
  const start=day(days-1-Math.floor(i*step)),end=day(days-Math.floor((i+1)*step))
- return [fmt(start).slice(0,5)+(step===1?'':' – '+fmt(end).slice(0,5)),out(expenses.filter(t=>t.date>=start&&t.date<=end))]
+ return [(d.long?fmt(start).slice(3):fmt(start).slice(0,5))+(step===1?'':' – '+(d.long?fmt(end).slice(3):fmt(end).slice(0,5))),out(expenses.filter(t=>t.date>=start&&t.date<=end))]
  })
  const peak=Math.max(1,...series.map(a=>a[1]))
  for(const [title,value] of series)bar(trend,title,value,value/peak,'#247564')
@@ -262,7 +299,7 @@ function dashboard(root,d,invoke){
  const results=add(body,'finResults')
  function render(limit=20){
  results.replaceChildren()
- const filtered=list.filter(t=>(!select.selectedIndex||select.value==='À classer'&&!t.manual&&t.cat==='Autres'||select.value===t.cat||select.value==='Sorties'&&t.cents<0)&&norm(t.label).includes(norm(input.value.trim())))
+ const filtered=list.filter(t=>(!select.selectedIndex||select.value==='À classer'&&!t.manual&&!t.suggestion&&t.cat==='Autres'||select.value===t.cat||select.value==='Sorties'&&t.cents<0)&&norm(t.label).includes(norm(input.value.trim())))
  make(results,'small',filtered.length+' opération(s) · Net '+euro(sum(filtered)))
  for(const t of filtered.slice(0,limit)){
  const line=add(results,'finLine'),left=add(line,'')
@@ -270,8 +307,8 @@ function dashboard(root,d,invoke){
  if(t.cents<0&&t.id&&d.saved){
  const pick=make(left,'select','','finEdit')
  pick.setAttribute('aria-label','Catégorie de '+t.label+' du '+fmt(t.date))
- pick.append(new Option('Auto · '+auto(t),''))
- const options=new Set([...rules.map(r=>r[0]),'Logement','Loisirs','Animaux','Vacances','Impôts','Habillement','Autres',...rows.map(r=>r.manual).filter(Boolean)])
+ pick.append(new Option(t.suggestion&&!t.manual?'Libellé · '+t.suggestion:t.manual?'Retirer ma correction':'Auto · '+auto(t),''))
+ const options=new Set([...rules.map(r=>r[0]),'Logement','Loisirs','Animaux','Vacances','Impôts','Habillement','Autres',...rows.map(r=>r.manual||r.suggestion).filter(Boolean)])
  for(const value of options)pick.append(new Option(value,value))
  pick.append(new Option('＋ Nouvelle catégorie…','__new__'))
  pick.value=t.manual||''
@@ -290,7 +327,12 @@ function dashboard(root,d,invoke){
  try{
  const res=await invoke({action:'category',operation:t.id,category:category||null})
  if(!res.data?.ok)throw Error()
- t.manual=category||null;t.cat=category||auto(t)
+ t.manual=category||null
+ const linked=new Map((res.data.affected||[]).map(r=>[r.id,r.suggestion]))
+ for(const row of rows){
+ if(linked.has(row.id))row.suggestion=linked.get(row.id)
+ row.cat=row.manual||row.suggestion||auto(row)
+ }
  busy=false
  const top=window.scrollY
  show(days,input.value,select.value,limit)
