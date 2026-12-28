@@ -4,3 +4,29 @@
 #financePanel [role=alert]{color:#963f24}
 @media(max-width:1180px){header:has(#sections:not([hidden])){flex-wrap:wrap;height:auto;margin:15px 0;gap:14px}#sections{order:3;width:100%;flex-wrap:wrap}#sections a{flex:1;text-align:center;padding:9px 6px}}
 @media(max-width:580px){#sections a{flex:1 0 42%}}
+#financePanel:has(.finDash){max-width:1100px;padding:clamp(16px,3vw,36px)}
+.finDash,.finBody,.finCard,.finResults,.finHero{display:grid;gap:15px;align-content:start}
+.finDash *{min-width:0;overflow-wrap:anywhere}
+.finDash h2{font-size:clamp(24px,3vw,32px)}
+.finHero{background:linear-gradient(115deg,#113e35,#236554);color:white;padding:24px;border-radius:20px;gap:4px}
+.finHero strong{font:clamp(32px,5vw,54px) Georgia}
+.finTabs,.finCards,.finGrid,.finFilters{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.finTabs button[aria-pressed=true]{background:var(--pine);color:white}
+.finGrid,.finFilters{grid-template-columns:1fr 1fr}
+.finCard{border:1px solid var(--line);border-radius:16px;padding:18px;background:white;gap:10px}
+.finCards strong{font-size:clamp(18px,2.4vw,27px)}
+.finCards .finCard:nth-child(2) strong,.finWarn{color:#994423}
+.finLine{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.finLine b{flex:none;font-variant-numeric:tabular-nums}
+.finTrack{height:7px;border-radius:10px;overflow:hidden;background:#eeefe9}
+.finTrack div{height:100%;border-radius:10px}
+.finResults .finLine{border-top:1px solid var(--line);padding-top:12px}
+.finPlus{color:#107058}
+.finFilters>*{padding:10px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit;color:inherit;width:100%}
+@media(max-width:740px){
+.finGrid,.finFilters,.finCards{grid-template-columns:1fr}
+.finCards .finCard{display:flex;align-items:center;justify-content:space-between;padding:12px}
+.finTabs{gap:4px}
+#financePanel .finTabs button{padding:5px;font-size:14px}
+.finLine{font-size:14px}
+}
