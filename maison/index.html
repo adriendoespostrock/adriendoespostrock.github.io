@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://tfrzzbysgaexbylokewb.supabase.co; frame-src https://calendar.google.com https://accounts.google.com; object-src 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f6f5ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Maison">
+  <title>Maison</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="maison.css">
+  <script type="module" src="maison.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icone.svg" width="39" height="39" alt="">Maison</div>
+    <div id="private"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Espace privé</div>
+    <button id="logout" hidden>Déconnexion<svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg></button>
+  </header>
+  <main>
+    <section id="gate">
+      <div class="garden" aria-hidden="true"></div>
+      <div class="welcome">
+        <h1>Bienvenue <br>à la maison<span>.</span></h1>
+        <p>Retrouve l’agenda du foyer et le suivi du chien avec ton compte Compagnon.</p>
+        <form id="login" method="post" hidden>
+          <label for="email">Adresse e-mail</label>
+          <input type="email" required autocomplete="username" id="email" autocapitalize="none" spellcheck="false">
+          <label for="password">Mot de passe</label>
+          <input type="password" required autocomplete="current-password" id="password">
+          <button class="solid" id="submit" type="submit">Se connecter <span>→</span></button>
+        </form>
+        <p role="status" id="message">Vérification de la connexion…</p>
+        <button id="retry" hidden>Réessayer</button>
+        <noscript>Active JavaScript pour ouvrir ton espace.</noscript>
+      </div>
+    </section>
+    <div id="home" hidden>
+      <section class="banner">
+        <div><p id="today"></p><h1 id="greeting"></h1></div>
+        <div class="garden" aria-hidden="true"></div>
+      </section>
+      <p id="warning" role="status" hidden></p>
+      <div class="modules">
+        <section class="panel" id="agenda">
+          <div class="heading">
+            <h2>Agenda</h2>
+            <select id="mode" aria-label="Vue de l’agenda">
+              <option value="AGENDA">Liste</option>
+              <option value="WEEK">Semaine</option>
+              <option value="MONTH">Mois</option>
+            </select>
+          </div>
+          <div id="filters" role="group" aria-label="Agendas affichés"></div>
+          <div id="viewer"></div>
+          <div class="foot">
+            <a id="open" target="_blank" rel="noopener noreferrer">Ouvrir chez Google ↗</a>
+            <button id="refresh" aria-label="Actualiser l’agenda"><svg viewBox="0 0 24 24"><path d="M21 5v6h-6M3 19v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 3M3 13l1 3a8.5 8.5 0 0 0 16-1"/></svg></button>
+          </div>
+          <details>
+            <summary>Un agenda ne s’affiche pas ?</summary>
+            <p>Ouvre la vue chez Google et connecte-toi au compte qui a accès aux deux agendas. Si ton navigateur bloque la vue intégrée, garde cet onglet ouvert pour consulter les événements.</p>
+            <p>Pour voir les détails de l’autre agenda, son propriétaire doit le partager avec ton compte Google. La connexion à Maison ne modifie pas ces droits.</p>
+            <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Accéder à Google Agenda ↗</a>
+          </details>
+        </section>
+        <section class="panel" id="dog">
+          <div class="heading">
+            <div><h2>Compagnon</h2><p>Prochaines prises</p></div>
+            <img id="portrait" hidden width="62" height="62" alt="">
+          </div>
+          <div id="meds" aria-live="polite"></div>
+          <a class="solid" href="../suivi-chien/">Ouvrir le carnet <span>→</span></a>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
