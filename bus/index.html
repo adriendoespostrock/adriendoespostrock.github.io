@@ -13,7 +13,45 @@
 <script>
 const lines=['199','4503','4613','4614'];const cacheKey='mesbus-departures-v1';let cached={cosmo:null,massy:null};try{cached={...cached,...JSON.parse(localStorage.getItem(cacheKey)||'{}')}}catch{}let stop='cosmo',worker=localStorage.getItem('mesbus-worker')||'',rememberCode=localStorage.getItem('mesbus-remember')!=='false',pass=rememberCode?(localStorage.getItem('mesbus-code')||''):'';const $=s=>document.querySelector(s);function clock(){ $('#clock').textContent=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(new Date())}clock();setInterval(clock,15000);
 function settings(){ $('#worker').value=worker;$('#pass').value=pass;$('#remember').checked=rememberCode;$('#dialog').classList.add('show')}$('#open').onclick=settings;$('#cancel').onclick=()=>$('#dialog').classList.remove('show');$('#save').onclick=()=>{worker=$('#worker').value.trim().replace(/\/$/,'');pass=$('#pass').value;rememberCode=$('#remember').checked;localStorage.setItem('mesbus-worker',worker);localStorage.setItem('mesbus-remember',rememberCode?'true':'false');if(rememberCode)localStorage.setItem('mesbus-code',pass);else localStorage.removeItem('mesbus-code');$('#dialog').classList.remove('show');render(cached[stop])};
-function render(data){$('#stopname').textContent=stop==='cosmo'?'Cosmonautes – Stalingrad':'Gare de Massy – Palaiseau';$('#direction').textContent=stop==='cosmo'?'Vers Gare de Massy – Palaiseau':'Vers Cosmonautes – Stalingrad';$('#updated').textContent=data?.updated?'Mis à jour à '+data.updated:'Touchez « Récupérer les horaires » pour lancer la recherche';$('#notice').style.display=data?.error?'block':'none';if(data?.error)$('#notice').textContent=data.error;$('#list').innerHTML=lines.map(id=>{const x=data?.lines?.[id]||{},times=x.error||x.next?.join(' · ')||'Aucun horaire récupéré';return '<article class="bus"><div class="badge">'+id+'</div><div><div class="dest">'+(x.error?'Données temporairement indisponibles':(x.destination||'Prochain départ'))+'</div><div class="times">'+times+'</div></div><div><div class="wait">'+(x.minutes??'—')+'</div><div class="unit">'+(x.minutes==null?'':'min')+'</div></div></article>'}).join('')}
-async function load(){if(!worker){render({error:'Ajoute l’adresse du Worker Cloudflare dans Réglages.'});return}if(!pass){render({error:'Ajoute ton code d’accès dans Réglages.'});return}$('#refresh').disabled=true;$('#refresh').textContent='Recherche en cours…';try{const r=await fetch(worker+'/api/departures?stop='+stop,{headers:{'X-App-Code':pass},cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Erreur du service ('+r.status+')');cached[stop]=d;localStorage.setItem(cacheKey,JSON.stringify(cached));render(cached[stop])}catch(e){render({error:'Le proxy ne répond pas ou son code d’accès est incorrect. '+e.message})}finally{$('#refresh').disabled=false;$('#refresh').innerHTML='↻ &nbsp;Récupérer les horaires'}}
+function render(data){
+ const outbound=stop==='cosmo'
+ $('#stopname').textContent=outbound?'Cosmonautes – Stalingrad':'Gare de Massy – Palaiseau'
+ $('#direction').textContent=outbound?'Vers Gare de Massy – Palaiseau':'Vers Cosmonautes – Stalingrad'
+ const stale=data?.lines&&(!data.savedAt||Date.now()-data.savedAt>180000)
+ const ready=data?.lines&&!stale
+ const noTrips=ready&&lines.every(id=>!data.lines[id]?.error&&!data.lines[id]?.next?.length)
+ const note=data?.error||(stale?'Horaires précédents expirés. Relance la recherche.':noTrips?'Le service a répondu sans passage pour ce sens. Vérifie le sens ou réessaie plus tard.':'')
+ $('#updated').textContent=data?.loading?'Recherche en cours…':ready?'Relevé à '+data.updated:'Touchez « Récupérer les horaires » pour lancer la recherche'
+ $('#notice').style.display=note?'block':'none'
+ $('#notice').textContent=note
+ const node=(name,cls,value)=>{const e=document.createElement(name);e.className=cls;e.textContent=value;return e}
+ $('#list').replaceChildren(...lines.map(id=>{
+ const x=ready?data.lines[id]||{}:{}
+ const times=x.error||x.next?.join(' · ')||(ready?'Aucun passage annoncé dans ce sens':data?.loading?'Recherche en cours…':data?.error?'Recherche interrompue':stale?'Actualisation nécessaire':'Recherche non lancée')
+ const row=node('article','bus',''),middle=node('div','',''),right=node('div','','')
+ middle.append(node('div','dest',x.error?'Service indisponible':x.destination||'Prochain départ'),node('div','times',times))
+ const wait=x.minutes==null?null:Math.max(0,x.minutes-Math.floor((Date.now()-data.savedAt)/60000))
+ right.append(node('div','wait',wait??'—'),node('div','unit',wait==null?'':'min'))
+ row.append(node('div','badge',id),middle,right)
+ return row
+ }))
+}
+async function load(){
+ if(!worker||!pass){render({error:!worker?'Adresse du Worker manquante dans Réglages.':'Code d’accès manquant dans Réglages.'});return}
+ const dir=stop
+ $('#refresh').disabled=true
+ $('#refresh').textContent='Recherche en cours…'
+ render({loading:true})
+ try{
+ const r=await fetch(worker+'/api/departures?stop='+dir,{headers:{'X-App-Code':pass},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000)})
+ if(!r.ok)throw Error([401,403].includes(r.status)?'Code d’accès refusé. Vérifie les réglages.':r.status===429?'Limite de requêtes atteinte. Réessaie dans une minute.':'Erreur du service (HTTP '+r.status+').')
+ const d=await r.json()
+ if(!d.lines)throw Error('Réponse sans données de lignes.')
+ cached[dir]={...d,savedAt:Date.now()}
+ try{localStorage.setItem(cacheKey,JSON.stringify(cached))}catch{}
+ if(stop===dir)render(cached[dir])
+ }catch(e){if(stop===dir)render({error:e.name==='TimeoutError'?'Le service met trop de temps à répondre.':e.name==='TypeError'?'Service inaccessible. Vérifie le réseau et l’adresse du Worker.':e.message})}
+ finally{$('#refresh').disabled=false;$('#refresh').textContent='↻ Récupérer les horaires'}
+}
 document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{stop=b.dataset.stop;document.querySelectorAll('.switch button').forEach(x=>x.classList.toggle('active',x===b));render(cached[stop])});$('#refresh').onclick=load;render(cached[stop]);
 </script></body></html>
