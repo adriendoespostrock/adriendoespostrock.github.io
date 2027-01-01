@@ -1,11 +1,24 @@
 const lines=['199','4503','4613','4614']
 const el=id=>document.getElementById('bus'+id)
-export function busHome(){
+export function busHome(invoke){
  const way=el('Way'),trips=el('Trips'),info=el('Info'),refresh=el('Refresh'),access=el('Access'),code=el('Code')
- let owner=null,revision=0,controller,timer,temporary='',lastWorker='',blocked=0
+ const share=el('Share'),url=el('Worker'),reveal=el('Reveal'),remove=el('Remove'),save=el('Save'),result=el('Result')
+ let owner=null,revision=0,timer,blocked=0
+ function reset(){
+   code.type='password';reveal.checked=false;url.value='';code.value='';result.textContent=''
+ }
+ share.ontoggle=()=>{
+   reset()
+   if(share.open&&!share.hidden)try{
+     url.value=localStorage.getItem('mesbus-worker')||''
+     if(localStorage.getItem('mesbus-remember')!=='false')code.value=localStorage.getItem('mesbus-code')||''
+   }catch{}
+ }
+ url.oninput=()=>{code.value=''}
+ reveal.onchange=()=>{code.type=reveal.checked?'text':'password'}
  const cache=new Map()
  function stop(){
-   revision++;controller?.abort();clearInterval(timer);refresh.disabled=false
+   revision++;clearInterval(timer);refresh.disabled=false
  }
  function paint(entry){
    const age=Date.now()-entry.at
@@ -26,49 +39,54 @@ export function busHome(){
    trips.replaceChildren(...cards)
    info.textContent=Date.now()<blocked?'Limite IDFM atteinte. Réessaie dans une minute.':'Horaires IDFM · Relevé à '+entry.data.updated
  }
- async function load(force=false){
+ async function load(force=false,action='read'){
    stop()
    if(!owner)return
    const rev=revision,dir=way.value
-   trips.replaceChildren();access.hidden=true
+   trips.replaceChildren()
    el('From').textContent='Départ de '+(dir==='cosmo'?'Cosmonautes – Stalingrad':'Gare de Massy – Palaiseau')
-   let worker,pass
-   try{
-     worker=localStorage.getItem('mesbus-worker')
-     if(worker!==lastWorker){temporary='';cache.clear();lastWorker=worker}
-     pass=temporary||(localStorage.getItem('mesbus-remember')!=='false'&&localStorage.getItem('mesbus-code'))
-     if(!worker||new URL(worker).protocol!=='https:'||!new URL(worker).hostname.endsWith('.workers.dev'))throw Error()
-   }catch{info.textContent='Configure Mes bus dans ce navigateur pour afficher les horaires.';return}
-   if(!pass){access.hidden=false;info.textContent='Saisis ton code pour cette session.';return}
    const previous=cache.get(dir)
    if(!force&&previous&&Date.now()-previous.at<60000){
      paint(previous);timer=setInterval(()=>paint(previous),15000);return
    }
-   if(Date.now()<blocked){info.textContent='Limite IDFM atteinte. Réessaie dans une minute.';return}
-   refresh.disabled=true;info.textContent='Recherche des prochains passages…'
-   controller=new AbortController()
-   const req=controller,timeout=setTimeout(()=>req.abort(),20000)
+   if(Date.now()<blocked&&action==='read'){info.textContent='Limite IDFM atteinte. Réessaie dans une minute.';return}
+   refresh.disabled=way.disabled=save.disabled=remove.disabled=true
+   info.textContent='Recherche des prochains passages…'
+   result.textContent=action==='save'?'Vérification en cours…':''
    try{
      const at=Date.now()
-     const r=await fetch(worker.replace(/\/$/,'')+'/api/departures?stop='+dir,{headers:{'X-App-Code':pass},cache:'no-store',credentials:'omit',redirect:'error',signal:req.signal})
+     const body={action,stop:dir}
+     if(action==='save'){body.worker=url.value.trim().replace(/\/$/,'');body.code=code.value}
+     const {data,error}=await invoke(body)
      if(rev!==revision)return
-     if([401,403].includes(r.status)){temporary='';access.hidden=false;info.textContent='Code refusé. Vérifie ton code Mes bus.';return}
-     if(r.status===429)blocked=Date.now()+60000
-     const data=await r.json()
-     if(rev!==revision)return
-     if(!r.ok||!data?.lines)throw Error()
-     if(Object.values(data.lines).some(x=>x?.error?.includes('429')))blocked=Date.now()+60000
+     if(error||!data)throw Error()
+     if(typeof data.admin==='boolean')share.hidden=!data.admin
+     if(data.error){
+       result.textContent=info.textContent=data.error==='code'?'Code refusé. Vérifie le code du Worker.':data.error==='config'?'Vérifie l’adresse workers.dev et le code.':'Service de bus indisponible. Réessaie plus tard.'
+       return
+     }
+     if(action!=='read'){cache.clear();share.open=false;reset()}
+     remove.hidden=!!data.missing
+     share.querySelector('summary').textContent=data.missing?'Partager les horaires avec le foyer':'Gérer le partage des horaires'
+     if(data.missing){
+       info.textContent=data.admin?'Active le partage ci-dessous pour retrouver les horaires sur tous vos appareils.':'Les horaires ne sont pas encore configurés pour le foyer.'
+       return
+     }
+     if(!data.lines)throw Error()
+     if(Object.values(data.lines).some(x=>x?.error==='429'))blocked=Date.now()+60000
      const entry={data,at};cache.set(dir,entry);paint(entry);timer=setInterval(()=>paint(entry),15000)
-   }catch{if(rev===revision)info.textContent=Date.now()<blocked?'Réessaie dans une minute.':'Horaires indisponibles. Vérifie les réglages de Mes bus.'}
-   finally{clearTimeout(timeout);if(rev===revision)refresh.disabled=false}
+     if(action==='save')info.textContent='Partage activé · '+info.textContent
+   }catch{if(rev===revision)result.textContent=info.textContent='Horaires indisponibles. Réessaie plus tard.'}
+   finally{if(rev===revision)refresh.disabled=way.disabled=save.disabled=remove.disabled=false}
  }
  way.onchange=()=>load()
  refresh.onclick=()=>load(true)
- access.onsubmit=e=>{e.preventDefault();temporary=code.value;code.value='';load(true)}
- window.addEventListener('storage',e=>{if(e.key?.startsWith('mesbus-')&&e.key!=='mesbus-departures-v1'){temporary='';cache.clear();load()}})
+ access.onsubmit=e=>{e.preventDefault();load(true,'save')}
+ remove.onclick=()=>{if(window.confirm('Désactiver les horaires partagés et supprimer le code de Maison ?'))load(true,'remove')}
  return user=>{
    if(owner===user)return
-   stop();owner=user;temporary='';code.value='';cache.clear();trips.replaceChildren();info.textContent=''
+   stop();owner=user;share.open=false;share.hidden=true;reset();cache.clear();trips.replaceChildren();info.textContent=''
+   way.disabled=save.disabled=remove.disabled=false
    if(owner)load()
  }
 }

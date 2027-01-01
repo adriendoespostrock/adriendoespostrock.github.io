@@ -20,8 +20,8 @@ const energy=createEnergy($('electricite'),body=>db.functions.invoke('maison-ene
 import {meals} from './repas.js?v=liste1';
 const kitchen=meals($('repas'),()=>db);
 import {bankScreen} from './banque.js?v=9';
-import {busHome} from './bus.js?v=1';
-const displayBus=busHome();
+import {busHome} from './bus.js?v=2';
+const displayBus=busHome(body=>db.functions.invoke('maison-bus',{body}));
 const bank=bankScreen($('financePanel'),body=>db.functions.invoke('maison-banque-callback',{body}));
 function route() {
   const finance=!!current && ['#finances','#banque-retour','#banque-erreur'].includes(location.hash);

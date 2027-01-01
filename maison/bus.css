@@ -14,3 +14,8 @@
 @media(max-width:940px){#busTrips{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){#busHome{padding:16px}.busTop,.busFoot{align-items:flex-start;flex-direction:column}.busActions{width:100%;margin-bottom:6px}.busActions select{flex:1;padding:8px;font-size:13px}#busTrips article{padding:9px;gap:5px}#busTrips strong{font-size:15px}#busTrips small{font-size:12px}}
 @media(max-width:390px){#busTrips{grid-template-columns:1fr}}
+#busShare{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#busShare summary{font-size:14px;font-weight:600}
+#busAccess{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:500px;align-items:start}
+#busAccess input:not([type=checkbox]){width:100%;max-width:none;display:block;margin-top:5px;border:1px solid var(--line);border-radius:12px;padding:12px}
+#busReveal{width:auto;margin:0 6px 0 0}
