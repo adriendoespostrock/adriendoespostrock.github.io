@@ -20,6 +20,8 @@ const energy=createEnergy($('electricite'),body=>db.functions.invoke('maison-ene
 import {meals} from './repas.js?v=liste1';
 const kitchen=meals($('repas'),()=>db);
 import {bankScreen} from './banque.js?v=9';
+import {busHome} from './bus.js?v=1';
+const displayBus=busHome();
 const bank=bankScreen($('financePanel'),body=>db.functions.invoke('maison-banque-callback',{body}));
 function route() {
   const finance=!!current && ['#finances','#banque-retour','#banque-erreur'].includes(location.hash);
@@ -34,6 +36,7 @@ function route() {
   const jobs = !!current && location.hash === '#candidatures';
   $('sections').hidden = !current;
   $('home').hidden = !current || jobs || power || meal || finance;
+  displayBus($('home').hidden ? null : current.id);
   $('jobs').hidden = !jobs;
   document.title = finance ? "Finances · Maison" : meal ? "Repas & courses · Maison" : power ? "Électricité · Maison" : jobs ? 'Candidatures · Maison' : 'Maison';
   for (const link of $('sections').children) {

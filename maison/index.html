@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://tfrzzbysgaexbylokewb.supabase.co; frame-src 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://tfrzzbysgaexbylokewb.supabase.co https://*.workers.dev; frame-src 'none'; object-src 'none'; form-action 'none'">
   <meta name="theme-color" content="#f6f5ee">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Maison">
@@ -18,7 +18,8 @@
   <link rel="stylesheet" href="energie.css?v=1">
   <link rel="stylesheet" href="repas.css?v=1">
   <link rel="stylesheet" href="banque.css?v=3">
-  <script type="module" src="maison.js?v=bank9"></script>
+  <link rel="stylesheet" href="bus.css?v=1">
+  <script type="module" src="maison.js?v=bus1"></script>
   <link rel="stylesheet" href="informations.css?v=1">
 </head>
 <body>
@@ -52,6 +53,22 @@
         <div class="garden" aria-hidden="true"></div>
       </section>
       <p id="warning" role="status" hidden></p>
+      <section id="busHome" class="panel" aria-labelledby="busTitle">
+        <div class="busTop">
+          <h2 id="busTitle">Mes bus</h2>
+          <div class="busActions">
+            <select id="busWay" aria-label="Sens du trajet">
+              <option value="cosmo">Vers Massy – Palaiseau</option>
+              <option value="massy">Vers Cosmonautes – Stalingrad</option>
+            </select>
+            <button type="button" id="busRefresh" aria-label="Actualiser les horaires" title="Actualiser les horaires">↻</button>
+          </div>
+        </div>
+        <p id="busFrom"></p>
+        <div id="busTrips"></div>
+        <div class="busFoot"><span id="busInfo" role="status"></span><a href="../bus/" target="_blank" rel="noopener">Mes bus et réglages ↗</a></div>
+        <form id="busAccess" hidden><input type="password" id="busCode" aria-label="Code d’accès Mes bus" placeholder="Code Mes bus" autocomplete="off" required><button>Afficher</button></form>
+      </section>
       <div class="modules">
         <section class="panel" id="agenda">
           <div class="heading">
