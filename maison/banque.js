@@ -22,7 +22,7 @@ const messages={
  http401:'Autorisation refusée ou expirée.',http403:'Accès refusé par le service bancaire.'
 }
 export function bankScreen(root,invoke){
- let owner,active,seq=0
+ let owner,active,seq=0,canManage=false
  const put=(tag,label,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=label;root.append(el);return el}
  function button(label,fn,primary=true){
  const b=put('button',label,primary?'solid':'');b.type='button';b.onclick=fn;return b
@@ -84,7 +84,8 @@ export function bankScreen(root,invoke){
  if(error||!d)throw Error('service')
  if(d.error)throw Error(d.error)
  clear()
- if(d.restricted){put('p','Cet espace est réservé au membre du foyer qui a configuré la connexion.');return}
+ if(d.restricted){canManage=false;put('p','Aucun compte bancaire partagé avec ce profil. Le titulaire peut vérifier la connexion depuis son compte Maison.');return}
+ if(action==='resume'||action==='status')canManage=d.guest===false
  if(action==='start'&&d.alreadyLinked)return run('resume')
  if(action==='status'&&d.until&&Date.parse(d.until)>Date.now())return run('resume')
  if((action==='resume'||action==='dashboard'||action==='status')&&d.until){
@@ -124,14 +125,22 @@ export function bankScreen(root,invoke){
  }catch{if(n===seq)status.textContent='Historique partiel. Maison reprendra à la prochaine ouverture des finances.'}
  finally{open.disabled=false}
  }
- complete()
+ if(d.guest)status.textContent='Compte partagé · Consultation et modification des catégories.'
+ else complete()
  }
  if(d.rows)dashboard(root,d,invoke)
- else put('p','Connexion expirée ou indisponible. Déconnecte le compte pour renouveler l’autorisation.')
+ else put('p',d.guest?'Connexion indisponible. Demande au titulaire de vérifier la liaison.':'Connexion expirée ou indisponible. Déconnecte le compte pour renouveler l’autorisation.')
  put('small','Connexion mémorisée au plus tard jusqu’au '+new Date(d.until).toLocaleDateString('fr-FR')+'.')
  button('Historique par mois',archives,false)
  button('Actualiser',()=>run('resume'))
- button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ? La prochaine consultation demandera une validation bancaire.'))return run('disconnect')},false)
+ if(d.shared&&!d.guest)button('Arrêter le partage du compte',async()=>{
+ if(!window.confirm('Retirer l’accès du second profil à ce compte et à son historique ?'))return
+ const {data}=await invoke({action:'unshare'}).catch(()=>({}))
+ if(n!==seq)return
+ if(data?.ok)return run('resume')
+ put('p','Impossible de confirmer la fin du partage. Réessaie.')
+ },false)
+ if(!d.guest)button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ? La prochaine consultation demandera une validation bancaire.'))return run('disconnect')},false)
  return
  }
  if(action==='resume')action='status'
@@ -183,13 +192,14 @@ export function bankScreen(root,invoke){
  if(n!==seq)return
  clear()
  if(action==='resume')button('Historique par mois',archives,false)
- if(action==='resume')button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ?'))return run('disconnect')},false)
+ if(action==='resume'&&canManage)button('Déconnecter BoursoBank',()=>{if(window.confirm('Supprimer la connexion mémorisée ?'))return run('disconnect')},false)
  put('p',messages[e.message]||(e.message==='return'?'Autorisation annulée ou retour invalide.':'Connexion impossible pour le moment. Réessaie depuis Maison.')).role='alert'
  reset()
  }
  }
  return (user,hash)=>{
  if(user===owner&&hash===active)return
+ if(owner!==user)canManage=false
  owner=user;active=hash;seq++;root.replaceChildren()
  if(!user)return
  const action=hash==='#banque-retour'?'exchange':hash==='#banque-erreur'?'error':'resume'
