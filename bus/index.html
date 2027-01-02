@@ -19,17 +19,18 @@ function render(data){
  $('#direction').textContent=outbound?'Vers Gare de Massy – Palaiseau':'Vers Cosmonautes – Stalingrad'
  const stale=data?.lines&&(!data.savedAt||Date.now()-data.savedAt>180000)
  const ready=data?.lines&&!stale
- const noTrips=ready&&lines.every(id=>!data.lines[id]?.error&&!data.lines[id]?.next?.length)
- const note=data?.error||(stale?'Horaires précédents expirés. Relance la recherche.':noTrips?'Le service a répondu sans passage pour ce sens. Vérifie le sens ou réessaie plus tard.':'')
+ const empty=x=>x?.error==='Aucun passage à venir annoncé par IDFM.'||(!x?.error&&!x?.next?.length)
+ const noTrips=ready&&lines.every(id=>empty(data.lines[id]))
+ const note=data?.error||(stale?'Horaires précédents expirés. Relance la recherche.':noTrips?'Aucun départ annoncé. IDFM fournit les prévisions jusqu’à 3 h à l’avance.':'')
  $('#updated').textContent=data?.loading?'Recherche en cours…':ready?'Relevé à '+data.updated:'Touchez « Récupérer les horaires » pour lancer la recherche'
  $('#notice').style.display=note?'block':'none'
  $('#notice').textContent=note
  const node=(name,cls,value)=>{const e=document.createElement(name);e.className=cls;e.textContent=value;return e}
  $('#list').replaceChildren(...lines.map(id=>{
  const x=ready?data.lines[id]||{}:{}
- const times=x.error||x.next?.join(' · ')||(ready?'Aucun passage annoncé dans ce sens':data?.loading?'Recherche en cours…':data?.error?'Recherche interrompue':stale?'Actualisation nécessaire':'Recherche non lancée')
+ const times=ready&&empty(x)?'Pas d’horaire à venir dans les données reçues':x.error||x.next?.join(' · ')||(ready?'Aucun passage annoncé dans ce sens':data?.loading?'Recherche en cours…':data?.error?'Recherche interrompue':stale?'Actualisation nécessaire':'Recherche non lancée')
  const row=node('article','bus',''),middle=node('div','',''),right=node('div','','')
- middle.append(node('div','dest',x.error?'Service indisponible':x.destination||'Prochain départ'),node('div','times',times))
+ middle.append(node('div','dest',ready&&empty(x)?'Aucun départ annoncé':x.error?.startsWith('Passages reçus')?'Direction à vérifier':x.error?'Erreur du service':x.destination||'Prochain départ'),node('div','times',times))
  const wait=x.minutes==null?null:Math.max(0,x.minutes-Math.floor((Date.now()-data.savedAt)/60000))
  right.append(node('div','wait',wait??'—'),node('div','unit',wait==null?'':'min'))
  row.append(node('div','badge',id),middle,right)

@@ -33,7 +33,7 @@ export function busHome(invoke){
      part('b',line)
      const left=Number.isFinite(x.minutes)?x.minutes-Math.floor(age/60000):null
      part('strong',left===null?'—':left<0?'Passé':left===0?'Imminent':left+' min')
-     part('small',x.error?'Indisponible':x.next?.join(' · ')||'Aucun passage annoncé')
+     part('small',x.error==='direction'?'Direction à vérifier':x.error==='429'?'Réessaie dans une minute':x.error?'Erreur du service':x.next?.join(' · ')||'Aucun passage annoncé')
      cards.push(card)
    }
    trips.replaceChildren(...cards)
